@@ -43,6 +43,9 @@ Checked against Claude Code v2.1.333 and the hosts' docs on 1 December 2026, plu
   approval helper is named. The data model recipe checks for queries that skip the
   scoping helper. New repos name their owner explicitly. Polish tasks are only for
   milestones that add a screen.
+- **Existing projects update themselves.** The code reviewer change is a project file, so
+  the setup version moves to 3.1.0. A project set up with 3.0 updates its rules at the
+  start of its next Cowork session. Open a spare or personal project first.
 
 ## What is new in 3.0.1
 

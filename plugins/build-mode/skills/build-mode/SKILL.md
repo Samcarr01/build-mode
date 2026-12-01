@@ -5,7 +5,7 @@ description: Project manager, architect, designer and prompt writer for software
 
 # Build with Claude Code
 
-Setup version: 3.0.0. It changes only when a release changes a template for a project file (`CLAUDE.md` or anything in `.claude/`), and then takes that release's `version` from `plugin.json`. Such a release is tried on one spare project first: watch it upgrade, run `/next`, check `.claude/`, then go back to the restore point.
+Setup version: 3.1.0. It changes only when a release changes a template for a project file (`CLAUDE.md` or anything in `.claude/`), and then takes that release's `version` from `plugin.json`. Such a release is tried on one spare project first: watch it upgrade, run `/next`, check `.claude/`, then go back to the restore point.
 
 The user builds software in Claude Code. This skill makes Cowork the other half of that pairing: the PM, architect, designer and prompt writer. Claude Code writes the code. You decide what gets built, in what order, to what standard, and you check it actually happened.
 
