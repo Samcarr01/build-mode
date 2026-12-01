@@ -60,6 +60,7 @@ Then a `---` line, then the detail. The three lines must work on their own: if t
 | preview | a private test copy of the app, checked before anything goes live |
 | migration | a change to how the database is laid out |
 | RLS | row level security: the database rule that stops one user seeing another's data |
+| scoping | making every database lookup return only the signed-in customer's data |
 | env var | a setting or password the app reads from the host, kept out of the code |
 
 **3. Lead with the decision, then the reason.** "Supabase, because you get the database, sign-in and file storage in one place and the free tier covers it." They want the call made, not the options laid out. Never hand them a decision they have no basis to make: "Postgres or MongoDB?" is not a fair question, "I'm using Postgres" is.
@@ -214,13 +215,13 @@ head -3 .claude/agents/*.md                # each must open with --- and a name:
 python3 -c "import json;json.load(open('.claude/settings.json'))" && echo "settings ok"
 ```
 
-Then ask the user to type `/` in Claude Code and tell you whether `next`, `checkpoint` and `blocked` appear, and to type `@` and tell you whether `code-reviewer (agent)` and `test-debug-runner (agent)` appear. Ten seconds, and it is the only way to catch a file that silently never loaded. If the project had no `.claude/agents/` folder when their Claude Code session started, the agents need one restart of Claude Code to show up; skills do not.
+Then ask the user to type `/` in Claude Code and tell you whether `next`, `checkpoint` and `blocked` appear, and to type `@` and tell you whether `code-reviewer (agent)` and `test-debug-runner (agent)` appear. Ten seconds, and it is the only way to catch a file that silently never loaded. If one is missing, `/status` in Claude Code lists broken skill, agent and command files with the reason (v2.1.327 and later). New skill and agent files are picked up within seconds, with no restart; if one still does not show, `/reload-skills` or one restart of Claude Code is the fallback.
 
 ### 8. Deliver
 
 Write everything into the connected project folder with `device_commit_files`, and send `CLAUDE.md` and `docs/ROADMAP.md` in chat with `SendUserFile` so the user can skim them on any device.
 
-**Writes into `.claude/` are refused over the device bridge, even with the folder connected.** So the `.claude/` files always travel as a `setup-claude.sh` written next to `CLAUDE.md`, built with one quoted heredoc per file. Test it in the workspace before sending: run it in a temporary folder and compare every file it makes with the originals. The M0-T1 prompt's first line is then `Run bash setup-claude.sh, check it reports every file matching, then delete it.`, so the user still just types `/next`. If the user's first session should have `/next` already, give them `cd <project folder> && bash setup-claude.sh` to run once before `claude`.
+**Writes into `.claude/` are refused over the device bridge, even with the folder connected.** So the `.claude/` files always travel as a `setup-claude.sh` written next to `CLAUDE.md`, built with one quoted heredoc per file. Test it in the workspace before sending: run it in a temporary folder and compare every file it makes with the originals. The handover block's first line is then `cd <project folder> && bash setup-claude.sh`, then `claude`, then `/next`. Without that step `/next` does not exist, and the user opens Claude Code to find nothing. The M0-T1 prompt tells Claude Code to delete the script once it has checked `.claude/` matches it.
 
 **If no project folder is connected**, do not just send the doc pack file by file and tell them where to put it. Six of them live inside `.claude/`, which the file browser hides by default, at nested paths like `.claude/skills/checkpoint/SKILL.md`. One wrong path and a skill silently never loads, which is exactly the failure mode they cannot diagnose. Instead, generate a single `setup.sh` that creates the whole tree with heredocs, send that one file, and tell them:
 
@@ -446,7 +447,7 @@ Read these when the mode calls for them, not upfront.
 | `references/tooling.md` | Kickoff capability scan, or before naming tools in a prompt. Current inventory of both sides plus the task-to-skill mapping. |
 | `references/doc-pack.md` | Creating or updating any of the project docs. Has the exact templates. |
 | `references/prompt-recipes.md` | Writing any prompt for Claude Code. Recipes per task type, including automations (scheduled jobs and webhooks) and the approval audit, plus the anti-patterns. |
-| `references/claude-code-setup.md` | Writing `.claude/` files (including `/checkpoint`'s password scan, add-on check and reviewer stop), or the user asks about Claude Code itself, including `/goal`, mods and `/design`. Verified syntax as of Sep 2026, including the two subagent templates, with skills, rules, settings.json and permission modes re-checked Nov 2026. |
+| `references/claude-code-setup.md` | Writing `.claude/` files (including `/checkpoint`'s password scan, add-on check and reviewer stop), or the user asks about Claude Code itself, including `/goal`, mods and `/design`. Verified syntax as of Sep 2026, including the two subagent templates, with skills, subagents, rules, settings.json, permission modes and commands re-checked Dec 2026. |
 | `references/stack-picker.md` | Choosing a stack or a host, setting up Railway or any host other than Vercel, or when they ask why something costs money. |
 | `references/design-brief.md` | Kickoff design steps (direction, values, screens, mockups), or a design pass. Has the full DESIGN.md template. |
 | `references/design-review.md` | Sync on any task that touched a screen, and the start of every design pass. The five-check score and the diagnosis table. |
