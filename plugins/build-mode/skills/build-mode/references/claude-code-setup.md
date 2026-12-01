@@ -1,6 +1,6 @@
 # Claude Code setup - verified syntax
 
-Checked against the live docs at code.claude.com on 7 August 2026, the subagents section on 17 September 2026, and the skills, rules, settings.json and permission-modes sections on 1 November 2026 (v2.1.316). Claude Code moves fast, so if something below does not behave as described, check the docs rather than assuming the user has done something wrong. The five pages that matter: `/docs/en/memory`, `/docs/en/skills`, `/docs/en/sub-agents`, `/docs/en/permissions`, `/docs/en/permission-modes`.
+Checked against the live docs at code.claude.com on 7 August 2026, and the memory, skills, subagents, rules, settings.json, permission-modes and commands sections again on 1 December 2026 (v2.1.333). Claude Code moves fast, so if something below does not behave as described, check the docs rather than assuming the user has done something wrong. The five pages that matter: `/docs/en/memory`, `/docs/en/skills`, `/docs/en/sub-agents`, `/docs/en/permissions`, `/docs/en/permission-modes`.
 
 Wrong syntax here fails silently. They will not notice a skill that never loads. Copy the shapes exactly.
 
@@ -49,7 +49,7 @@ Claude Code reads it when it needs it. That is the difference between a lean ses
 
 **HTML comments** (`<!-- like this -->`) are stripped before the file enters context. Useful for notes to the user that Claude Code should not spend tokens on.
 
-**Related commands:** `/init` generates a starter CLAUDE.md from the codebase, or proposes improvements if one exists. `/memory` opens memory files for editing. `/context` shows what actually loaded - the honest check when an instruction is being ignored.
+**Related commands:** `/init` generates a starter CLAUDE.md from the codebase, or proposes improvements if one exists. `/memory` opens memory files for editing. `/context` shows what actually loaded (`/context all` for the full list in fullscreen) - the honest check when an instruction is being ignored.
 
 **Auto memory** is separate and on by default: Claude Code writes its own notes to `~/.claude/projects/<project>/memory/MEMORY.md`, first 200 lines loaded each session. It is machine-local and outside the repo, so Cowork cannot read it. That is exactly why the project keeps its own `docs/LEARNINGS.md` - both tools need to see it.
 
@@ -293,13 +293,13 @@ Then print the same report in the chat so it can be pasted into planning.
 
 ## Project subagents
 
-Two subagents ship with every project. A subagent is a Markdown file with YAML frontmatter, saved at `.claude/agents/<name>.md`, whose body is the system prompt of a second Claude that runs in its own context window and returns a summary. Verified against the Claude Code subagents reference on 17 September 2026 (v2.1.274). Every field below is documented; do not add fields you have not seen in that reference.
+Two subagents ship with every project. A subagent is a Markdown file with YAML frontmatter, saved at `.claude/agents/<name>.md`, whose body is the system prompt of a second Claude that runs in its own context window and returns a summary. Verified against the Claude Code subagents reference on 17 September 2026 (v2.1.274), and re-checked on 1 December 2026 (v2.1.333). Every field below is documented; do not add fields you have not seen in that reference.
 
 Where they are used, and why only there, is in the Subagents in the loop section of `SKILL.md`. In short: the reviewer runs before `/checkpoint` on every non-trivial task, and the test runner opens every debugging prompt. Nothing else is delegated, and there is never a third agent.
 
 Three things that trip people:
 
-- **Claude Code only notices a new `.claude/agents/` folder on startup.** Edits to an existing file are picked up in seconds, but the first time the folder appears the user must quit and reopen Claude Code once. Say so at handover. Skills do not have this problem.
+- **New agent files load without a restart.** Claude Code watches `.claude/agents/` and picks up a new or edited file within seconds. If an agent still does not show after `@`, `/status` lists broken agent files with the reason, and one restart of Claude Code is the fallback.
 - **`tools` is an allowlist and omitting it means everything.** Both files list their tools explicitly. The reviewer has no `Bash`, `Edit` or `Write`, so it physically cannot change code. The runner has `Bash` because it must run tests, and `disallowedTools` removes editing and every MCP tool.
 - **Both files invoke as `@agent-<name>`** in Claude Code, which guarantees that agent runs. The prompts use that form. Plain prose ("use the reviewer") leaves the choice to Claude.
 
@@ -339,7 +339,9 @@ Check, in this order:
    Single-user app: no tenant check applies. Check for exposed secrets only.
 3. Input validation on every route and server action, and error paths that leak data.
 4. Outbound actions. If CLAUDE.md names an approved-action helper, no new code path
-   sends, posts, pays or deletes outside the app except through it. Any job or webhook
+   sends, posts, pays or deletes outside the app except through it. If it names none
+   and the change reaches outside the app, that is a warning in itself, unless
+   docs/ARCHITECTURE.md records that no approval is needed. Any job or webhook
    handler checks its run key before acting.
 5. Missing tests for the changed behaviour.
 6. Maintainability only where it creates a real defect risk.
@@ -429,9 +431,9 @@ Permission rules **merge** across scopes rather than overriding, and `deny` beat
 
 Four things to know before adding more:
 
-- **`git push` always asks.** Sessions start in auto mode now (see Permission modes), and in auto mode leaving a command out of `allow` no longer means a prompt: the classifier decides. An `ask` rule prompts in every mode, auto included, outranks any `allow` rule or skill `allowed-tools`, and applies as soon as the repo is cloned, without the workspace-trust step `allow` rules wait for. On a project where a push deploys, that prompt is the last gate before production. Delete the rule only where a push deploys nothing (a host that deploys by command, or no host yet), and say so in the Deploying section of `CLAUDE.md`. It matches `git push` and `git push origin main`, which is how Claude Code pushes; a contorted form like `git -C . push` slips past it, so the auto-mode classifier and the Deploying section are still the second and third lines of defence.
+- **`git push` always asks.** Sessions start in auto mode now (see Permission modes), and in auto mode leaving a command out of `allow` no longer means a prompt: the classifier decides. An `ask` rule prompts in every mode, auto included, outranks any `allow` rule or skill `allowed-tools`, and applies as soon as the repo is cloned, without the workspace-trust step `allow` rules wait for. If `permissions.denyInsteadOfPrompting` is set in `~/.claude/settings.json` (v2.1.319 and later), every ask becomes a silent deny, so `/checkpoint` cannot push at all; leave it unset. On a project where a push deploys, that prompt is the last gate before production. Delete the rule only where a push deploys nothing (a host that deploys by command, or no host yet), and say so in the Deploying section of `CLAUDE.md`. It matches `git push` and `git push origin main`, which is how Claude Code pushes; a contorted form like `git -C . push` slips past it, so the auto-mode classifier and the Deploying section are still the second and third lines of defence.
 - **Do not set `defaultMode` in project settings.** `auto` and `bypassPermissions` are both ignored there by design, so a repo cannot grant itself either. If the user wants a different starting mode it goes in `~/.claude/settings.json`.
-- **`.claude/` is a protected path.** Writes to it are never auto-approved except in `bypassPermissions` and some plan-mode sessions, and `allow` rules do not change that. The user will get a prompt when Claude Code edits its own config. That is intentional; do not try to engineer around it.
+- **`.claude/` is a protected path.** `allow` rules never pre-approve writes to it. In Manual and Edit automatically, the user gets a prompt when Claude Code edits its own config. In auto, where sessions now start, the safety classifier decides instead, so such an edit can go through without a prompt; only `bypassPermissions` skips the check entirely. That is by design; do not try to engineer around it.
 - **The deploy backstop** for projects that could deploy from Claude Code is under Project subagents above; its deny rules sit beside the `ask` rule here.
 
 ---
@@ -517,13 +519,13 @@ Suggest these when the user is comfortable, not at kickoff. Each one is a thing 
 
 **`/doctor`** runs a setup checkup: unused skills, colliding MCP servers, and a proposed trim for a bloated CLAUDE.md. Worth running when a project has been going a while.
 
-The three below were checked against code.claude.com on 6 November 2026. None is part of the doc pack. Know what each is so you can answer the user, and so a future change adopts them on purpose rather than by accident.
+The three below were checked against code.claude.com on 6 November 2026, and again on 1 December 2026. None is part of the doc pack. Know what each is so you can answer the user, and so a future change adopts them on purpose rather than by accident.
 
 **`/goal <condition>`** keeps Claude Code working without being prompted. After every turn a small model reads the conversation and judges whether the condition holds; if not, it starts another turn. It does not change the permission mode, it can be bounded with a clause such as "or stop after 20 turns", and `/goal clear` ends it. **Not in the default loop**, for two reasons. It starts turns on its own, which is the opposite of the stop-and-wait that plan approval depends on. And its judge only reads the transcript, whereas `/checkpoint` builds and clicks. Where it fits: a long, mechanical task after the user has approved the plan, such as a refactor or "every type error fixed", with the Done-when ticks as the condition and a turn cap. The user types it themselves after approving. Never put it inside `/next`.
 
-**Mods** are JavaScript or TypeScript plugins that run inside Claude Code: they can draw a pane or a band above the prompt, add a command, and hold, change or refuse a tool call. Terminal v2.1.287 or later, the Desktop Code tab v2.1.286 or later, and the VS Code extension. They run with the user's full permissions and are not sandboxed, so only install one from a source they trust, and run `claude plugin validate <folder>` first, which lists what it does without running it. Anthropic's sample `blast-radius` mod holds risky shell commands for a yes or no, which overlaps the deny and ask rules in `settings.json` above; those stay the enforcement.
+**Mods** are JavaScript or TypeScript plugins that run inside Claude Code: they can draw a pane or a band above the prompt, add a command, and hold, change or refuse a tool call. Terminal v2.1.287 or later, the Desktop Code tab v2.1.286 or later, and the VS Code extension. They run with the user's full permissions and are not sandboxed, so only install one from a source they trust, and run `claude plugin validate <folder>` first, which lists what it does without running it. Anthropic's sample `blast-radius` mod holds risky shell commands for a yes or no. Two things to know before the user installs any mod. A mod can approve tool calls that the deny and ask rules in `settings.json` above would stop, the `git push` ask included, unless Claude Code's built-in guard is loaded (it shows as `cc-plugin-sec-default` on the Installed tab of `/plugin`). And since v2.1.321 a mod that Claude Code writes itself turns on without asking in auto mode. So on a project where a push deploys, no mods unless that guard shows as loaded.
 
-**`/design`** (research preview, v2.1.234 or later) drafts editable artboards from inside Claude Code. Mockups stay a Cowork step in this loop, because design approval belongs before the prompt is written, not inside the session building it.
+**`/design`** (v2.1.265 or later, on accounts where the Design template is available) drafts editable artboards from inside Claude Code. Mockups stay a Cowork step in this loop, because design approval belongs before the prompt is written, not inside the session building it.
 
 ---
 
