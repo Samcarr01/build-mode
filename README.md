@@ -23,6 +23,30 @@ on trust.
 
 ---
 
+## What is new in 3.1.0
+
+Checked against Claude Code v2.1.333 and the hosts' docs on 1 December 2026, plus fixes.
+
+- **New projects start cleanly.** The handover now runs `setup-claude.sh` before Claude
+  Code opens, so `/next` exists the first time you type it. The first task deletes the
+  script once `.claude/` matches it.
+- **Finding a file that never loaded.** If a command or agent is missing after setup,
+  `/status` in Claude Code lists broken skill, agent and command files with the reason.
+  New agent files no longer need a restart.
+- **Mods and the push gate.** A Claude Code mod can approve calls that your `ask` and
+  deny rules would stop, unless Claude Code's built-in guard is loaded. On a project
+  where a push deploys, install no mods unless that guard shows as loaded. In auto mode,
+  edits to `.claude/` now go to the safety classifier rather than always asking.
+- **Restore practice, step by step.** Go live's backup practice on Railway Postgres is
+  now eight steps you can follow, including when to stop.
+- **Smaller fixes.** The code reviewer warns when a change reaches outside the app and no
+  approval helper is named. The data model recipe checks for queries that skip the
+  scoping helper. New repos name their owner explicitly. Polish tasks are only for
+  milestones that add a screen.
+- **Existing projects update themselves.** The code reviewer change is a project file, so
+  the setup version moves to 3.1.0. A project set up with 3.0 updates its rules at the
+  start of its next Cowork session. Open a spare or personal project first.
+
 ## What is new in 3.0.1
 
 - **Out-of-date projects always speak up.** If a project's setup can't update by itself,

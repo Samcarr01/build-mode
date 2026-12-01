@@ -20,7 +20,7 @@ Each file has one job. Keep them to it:
 Loaded into every Claude Code session, so every line costs tokens forever. Under 200 lines, no exceptions. Point at the other docs rather than importing them - an `@import` loads at launch and would drag the whole roadmap in every time.
 
 ```markdown
-<!-- build-mode setup: 3.0.0 -->
+<!-- build-mode setup: 3.1.0 -->
 # <Project name>
 
 <One sentence: what it does and who for.>

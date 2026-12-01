@@ -92,7 +92,8 @@ follows can prove the pipeline before there is anything complicated to debug.
    every option spelled out so it never stops to ask.
 2. Copy everything from the scratch folder into this project except `node_modules`
    and `.git`, then run `npm install` here. `CLAUDE.md`, `.claude/` and `docs/` never
-   move. Delete the scratch folder.
+   move. Delete the scratch folder. If `setup-claude.sh` is still here, check
+   `.claude/` matches it, then delete it.
 3. Switch off the framework's own agent instructions file (`AGENTS.md`; on Next.js,
    also `agentRules: false` in `next.config.ts`). `CLAUDE.md` is the only instructions
    file this project has.
@@ -100,7 +101,8 @@ follows can prove the pipeline before there is anything complicated to debug.
 5. Replace the default homepage with a single page showing the project name.
 6. Add a `.gitignore` covering `.env*`, `node_modules`, `.next`. Add a `.env.example`
    listing the variable names with no values.
-7. Initialise git, commit, push to a new **private** GitHub repo called `<name>`.
+7. Initialise git, commit, and push to a new **private** GitHub repo at
+   `<owner>/<name>`: `gh repo create <owner>/<name> --private --source=. --push`.
 8. Stop there. Do not build any features.
 
 ## Constraints
@@ -115,7 +117,7 @@ follows can prove the pipeline before there is anything complicated to debug.
 - [ ] `npm run dev` serves a page at localhost:3000 showing the project name
 - [ ] `npm run build` completes without errors
 - [ ] `CLAUDE.md` is back in the project root and `.claude/skills/next/SKILL.md` still exists
-- [ ] The repo exists on GitHub with one commit
+- [ ] The repo exists at `github.com/<owner>/<name>` with one commit
 
 ## Before you finish
 - Run `/checkpoint`.
@@ -127,6 +129,11 @@ the folder, `create-next-app` prints *"The directory contains files that could c
 and exits.
 Without that line, the very first prompt of every project stalls, and Claude Code
 improvises around a collision the plan created.
+
+`<owner>` is the user's GitHub account or their organisation, from the Accounts section
+of `docs/TOOLING.md`. Name it even when it is their own account. Left out, the repo lands
+on whichever account `gh` is signed in as, and moving it later breaks the host's link.
+If the owner is unclear, ask once at kickoff.
 
 ### First deploy - getting it live on the chosen host
 
@@ -279,7 +286,7 @@ what is already there.
 
 Schema is the most expensive thing to change later, so it gets the most careful prompt. Always inspect before writing.
 
-**On Postgres without Supabase** (Railway Postgres, or any other host's), the shape is the same and four lines change. **Use these:** `supabase-postgres-best-practices` for the schema, `context7` for the current Drizzle docs, and the host's MCP to confirm the database service and its `DATABASE_URL`. Step 2 becomes "every query for this table goes through the scoping helper named in `CLAUDE.md`", because there is no RLS. Step 3 becomes a Drizzle migration generated with `drizzle-kit`, run by the pre-deploy command, never `drizzle-kit push` against production. And the `get_advisors` tick becomes "every new query for this table goes through the scoping helper; `@agent-code-reviewer` finds none that skip it".
+**On Postgres without Supabase** (Railway Postgres, or any other host's), the shape is the same and four lines change. **Use these:** `supabase-postgres-best-practices` for the schema, `context7` for the current Drizzle docs, and the host's MCP to confirm the database service and its `DATABASE_URL`. Step 2 becomes "every query for this table goes through the scoping helper named in `CLAUDE.md`", because there is no RLS. Step 3 becomes a Drizzle migration generated with `drizzle-kit`, run by the pre-deploy command, never `drizzle-kit push` against production. And the `get_advisors` tick becomes "every new query for this table goes through the scoping helper; a grep for raw `db.select` or `db.query` calls outside the helper returns nothing new, and `@agent-code-reviewer` finds none that skip it".
 
 ### Integration with a third-party service
 

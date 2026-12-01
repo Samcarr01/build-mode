@@ -91,6 +91,7 @@ Live commit: <`/version` shows `VERCEL_GIT_COMMIT_SHA` | `RAILWAY_GIT_COMMIT_SHA
 Variables set in: <host dashboard | `railway variables` | ...>. Never in a committed file.
 
 ## Accounts
+GitHub: `<owner>/<name>` (the user's account or their organisation)
 Supabase: project `<ref>`, free tier
 <Host>: <plan>, connected to the GitHub repo
 Domain: <where it is registered>
@@ -143,7 +144,7 @@ For MCP work, name the tool, not just the server: "use the Supabase MCP `get_adv
 
 A `.mcp.json` in the project root makes servers available to Claude Code the way they are to you here. Worth setting up at kickoff for the database and the host - Supabase, Vercel, Railway, or whatever the host publishes - because it is the difference between Claude Code reading the real schema and Claude Code guessing at it.
 
-Some hosts ship a Claude Code plugin that does this wiring for them. Railway's is `/plugin install railway@claude-plugins-official`: its hosted MCP server plus the `use-railway` skill, signed in with OAuth. Prefer a host's own plugin over a hand-written `.mcp.json` entry when one exists.
+Some hosts ship a Claude Code plugin that does this wiring for them. Railway's is `/plugin install railway@claude-plugins-official`: its hosted MCP server plus the `use-railway` skill, signed in with OAuth. It also ships a hook that auto-approves single Railway CLI calls; the `ask` and deny rules in `settings.json` still win over it. Prefer a host's own plugin over a hand-written `.mcp.json` entry when one exists.
 
 The user has to add the credentials themselves. Give them the file and tell them which environment variables to fill in; never write a key into a file that gets committed. Check the current config shape at `/docs/en/mcp` before generating one, since this format has changed before.
 

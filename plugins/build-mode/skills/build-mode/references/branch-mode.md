@@ -62,7 +62,15 @@ The last five tasks of the milestone before the live line, in this order. Go liv
 4. **The first pull request is the proof (Cowork, in its Sync).** Check with the host's MCP that the preview has the database step 1 said it would, and note whether it came up empty or holding data. Write the answer in `docs/LEARNINGS.md`. If the preview points at the live database, the user closes the pull request and nothing else gets built until it is fixed.
 
 5. **Backup practice (`[@]` for the user, any project with a database).** A backup nobody has restored is a hope, not a backup. Write click-by-click steps for the host the project uses, and check them against the host's current docs before handing them over:
-   - **Railway Postgres:** use point-in-time restore, which builds a separate spare database; never the plain restore, which goes back into the live one. Check the spare holds yesterday's data, then delete it. Delete the spare's variables first if the docs warn they hold a key that can write to the live backups.
+   - **Railway Postgres:** restore last night's backup into a spare database, check the data is there, then delete the spare. The live database is never touched. Give the user these steps:
+     1. In Railway, open the project and click the **Postgres** service. Go to the **Backups** tab.
+     2. In the point-in-time recovery section, check the restore range reaches back to last night. If the tab says **Point-in-time recovery is off**, stop and come back to Cowork.
+     3. In the date and time picker, choose last night, after the day's work ended.
+     4. Click **Restore to this moment**. If it asks which history to restore from, stop and come back to Cowork.
+     5. Railway adds a new service beside the live one, named like `Postgres-restored-20261117-0200`, and deploys it. If nothing starts, open the staged changes panel and deploy it. Wait until it shows as online; the first start can take a while.
+     6. Click the new service and open its **Data** tab. Open the main table and check yesterday's records are there.
+     7. Still on the new service: open **Variables** and delete them all, because they include a key that can write to the live backups. Then open **Settings**, choose **Delete service**, confirm, and deploy the staged change if Railway shows one.
+     8. Throughout, never use the restore option in the list of backups on the live service (that one replaces the live data), and never change a variable on any other service.
    - **Supabase:** backups depend on the plan. If the plan has none, say so plainly and add a scheduled database dump as its own task instead.
    - **Any other host:** restore into a copy, never over the live database, and check the data is there.
 
