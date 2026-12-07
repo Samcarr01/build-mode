@@ -19,6 +19,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;family=Architects+Daughter&amp;display=swap" rel="stylesheet">
+<script>document.documentElement.classList.add('js')</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Do I need to know how to code?", "acceptedAnswer": {"@type": "Answer", "text": "No. Build Mode writes the instructions for Claude Code and checks what comes back. You’ll see the odd technical word, but each one comes with a plain explanation. You just need to be happy following steps and trying out what it builds."}}, {"@type": "Question", "name": "What does it cost?", "acceptedAnswer": {"@type": "Answer", "text": "Build Mode is free. You’ll need a Claude plan that includes Claude Code, and whatever you build needs somewhere to live online. Some hosts are free until you have real users; others, like Railway, charge from the first month. Build Mode tells you the likely cost before you start."}}, {"@type": "Question", "name": "What do I need to get started?", "acceptedAnswer": {"@type": "Answer", "text": "The Claude app and Claude Code, a free GitHub account (where your project’s files are kept safe), and a folder for the project. At the start, Build Mode checks what you’ve got and plans around anything missing."}}, {"@type": "Question", "name": "What can I build with it?", "acceptedAnswer": {"@type": "Answer", "text": "It’s strongest at things that run in a browser: websites, web apps, dashboards, booking tools, client portals, apps with logins. Tell it your idea and it’ll say how it would build it."}}, {"@type": "Question", "name": "How long does it take?", "acceptedAnswer": {"@type": "Answer", "text": "It depends on the idea. Build Mode splits the work into small steps, so you see something working early and keep adding to it, one step at a time."}}, {"@type": "Question", "name": "Is what it builds safe?", "acceptedAnswer": {"@type": "Answer", "text": "Every save is checked for passwords left in the code and add-ons with known security holes, and any app with more than one customer gets a test that stops one customer seeing another’s data. If your app handles money or sensitive information, it’s still worth an experienced eye before real customers use it."}}, {"@type": "Question", "name": "What if I get stuck?", "acceptedAnswer": {"@type": "Answer", "text": "Just say so: “it’s stuck”, “this error” or “put it back”. It works out what went wrong and writes the fix. If you’d rather not deal with any of it, Fabricaite can take it from there."}}, {"@type": "Question", "name": "Who made it?", "acceptedAnswer": {"@type": "Answer", "text": "Sam Carr, who builds integrations and custom software for small businesses at Fabricaite in Leeds. It’s the method he uses on client work, shared for free."}}]}</script>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"SoftwareSourceCode","name":"Build Mode","description":"A free add-on for Claude that helps people build apps and websites with AI, even if they can’t code.","codeRepository":"https://github.com/Samcarr01/build-mode","url":"https://samcarr01.github.io/build-mode/","license":"https://opensource.org/licenses/MIT","author":{"@type":"Person","name":"Sam Carr","url":"https://github.com/Samcarr01","worksFor":{"@type":"Organization","name":"Fabricaite"}},"publisher":{"@type":"Organization","name":"Fabricaite","url":"https://fabricaite.ai","sameAs":["https://www.linkedin.com/company/fabricaite1/","https://www.instagram.com/_fabricaite.ai/"]}}
 </script>
@@ -266,6 +268,43 @@ body{margin:0;background:#0E2A52}
 .case-d{color:var(--muted);font-size:15px}
 .fab-cta{display:flex;flex-wrap:wrap;align-items:center;gap:16px 24px;margin-top:clamp(40px,5vw,56px)}
 .fab-cta p{color:var(--muted);font-size:15px;max-width:46ch}
+.rp{margin-top:clamp(40px,5vw,64px);border:1.5px solid var(--rule);background:color-mix(in srgb,var(--panel2) 70%,transparent)}
+.rp-h{display:flex;justify-content:space-between;align-items:center;gap:10px 16px;flex-wrap:wrap;padding:12px 18px;border-bottom:1px dashed var(--rule)}
+.rp-ctrl{display:flex;gap:8px;flex-wrap:wrap}
+.rp-chat{list-style:none;margin:0;padding:clamp(16px,3vw,28px);display:flex;flex-direction:column;gap:16px}
+.rp-row{display:flex;flex-direction:column;gap:5px;max-width:min(580px,94%);transition:opacity .4s var(--ease),transform .4s var(--ease)}
+.js .rp-row{opacity:0;transform:translateY(6px)}
+.js .rp-row.typing,.js .rp-row.on{opacity:1;transform:none}
+.rp-you{align-self:flex-end;align-items:flex-end}
+.rp-who{font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.rp-bub{position:relative;padding:12px 16px;border:1.5px solid var(--rule);background:var(--panel);font-size:16px;line-height:1.5}
+.rp-you .rp-bub{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent)}
+.rp-code .rp-bub{font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:14px;line-height:1.7;background:#06172F}
+.bm.egg .rp-code .rp-bub{background:#161B20}
+.rp-line{display:block}
+.js .rp-line{opacity:0;transition:opacity .25s var(--ease)}
+.js .rp-line.on{opacity:1}
+.rp-ok{color:#5BE38B}
+.rp-dots{display:none;position:absolute;left:16px;top:50%;transform:translateY(-50%);gap:5px}
+.rp-dots i{width:7px;height:7px;border-radius:50%;background:var(--muted);animation:rp-dot 1s infinite}
+.rp-dots i:nth-child(2){animation-delay:.15s}.rp-dots i:nth-child(3){animation-delay:.3s}
+.js .rp-row.typing .rp-bub>*:not(.rp-dots){visibility:hidden}
+.js .rp-row.typing .rp-dots{display:flex}
+@keyframes rp-dot{0%,80%,100%{opacity:.25}40%{opacity:1}}
+.rp-chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.rp-chip{font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:12px;border:1px dashed var(--rule);padding:5px 10px;color:var(--muted)}
+.rp-pl{display:flex;flex-direction:column;gap:8px}
+.rp-pl b{display:block;font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);font-weight:600}
+.rp-stamp{display:inline-block;margin-top:12px;border:2px solid var(--accent);color:var(--accent);font-family:'Archivo',sans-serif;font-weight:900;letter-spacing:.1em;font-size:15px;padding:4px 10px;transform:rotate(-4deg)}
+.rp-foot{padding:14px 18px;border-top:1px dashed var(--rule);font-size:15px;color:var(--muted)}
+.faq{margin-top:clamp(36px,4vw,56px);border-top:1px solid var(--rule);max-width:900px}
+.qa{border-bottom:1px solid var(--rule)}
+.qa summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:64px;padding:16px 0;font-weight:700;font-size:clamp(18px,1.8vw,22px)}
+.qa summary::-webkit-details-marker{display:none}
+.qa summary::after{content:"+";font-family:'IBM Plex Mono',ui-monospace,monospace;color:var(--accent);font-size:24px;font-weight:500;flex:none}
+.qa[open] summary::after{content:"−"}
+.qa summary:hover{color:var(--accent)}
+.qa-a{padding:0 0 22px;color:var(--muted);max-width:68ch;font-size:17px}
 .foot{border-top:1px solid var(--rule);padding:clamp(56px,7vw,88px) 0 40px}
 .tblock{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr));border-top:1.5px solid var(--ink);border-left:1.5px solid var(--ink)}
 .tb{padding:14px 16px;border-right:1.5px solid var(--ink);border-bottom:1.5px solid var(--ink);display:flex;flex-direction:column;gap:4px}
@@ -323,6 +362,7 @@ body{margin:0;background:#0E2A52}
 <a href="#modes">Modes</a>
 <a href="#docs">Notes</a>
 <a href="#changelog">Updates</a>
+<a href="#faq">FAQ</a>
 <a href="#built-for-you">Hire us</a>
 </nav>
 <div class="navact">
@@ -424,6 +464,22 @@ body{margin:0;background:#0E2A52}
 <p class="step-t" id="stepText">You say “I want to build a habit tracker”. It asks you a few questions, then picks the right tools and tells you why.</p>
 </div>
 </div>
+</div>
+<div class="rp" id="replay">
+<div class="rp-h"><p class="lab">Watch a build · example</p><div class="rp-ctrl"><button class="pause" type="button" id="rpPlay">Replay</button><button class="pause" type="button" id="rpAll">Show it all</button></div></div>
+<ol class="rp-chat" id="rpChat">
+<li class="rp-row rp-you"><span class="rp-who">You → Claude</span><div class="rp-bub"><p>I want to build a habit tracker for my gym clients.</p></div></li>
+<li class="rp-row"><span class="rp-who">Claude · the planner</span><div class="rp-bub"><span class="rp-dots" aria-hidden="true"><i></i><i></i><i></i></span><p>Nice. Three quick questions: who uses it, do they log in, and does it need to talk to anything you already use?</p></div></li>
+<li class="rp-row rp-you"><span class="rp-who">You → Claude</span><div class="rp-bub"><p>My clients log in and tick off habits. I want to see who’s slipping.</p></div></li>
+<li class="rp-row"><span class="rp-who">Claude · the planner</span><div class="rp-bub"><span class="rp-dots" aria-hidden="true"><i></i><i></i><i></i></span><p>Here’s the plan: a web app your clients open on their phones, with logins, and each client’s data kept separate. Free to run until you have real users. I’ve drawn the three main screens for you to check.</p><div class="rp-chips"><span class="rp-chip">01 Home</span><span class="rp-chip">02 Habits</span><span class="rp-chip">03 Coach view</span></div></div></li>
+<li class="rp-row rp-you"><span class="rp-who">You → Claude</span><div class="rp-bub"><p>Love it. Go.</p></div></li>
+<li class="rp-row"><span class="rp-who">Claude · the planner</span><div class="rp-bub"><span class="rp-dots" aria-hidden="true"><i></i><i></i><i></i></span><p>The plan, the design and the first instruction are in your project. Open Claude Code and type /next.</p></div></li>
+<li class="rp-row rp-you"><span class="rp-who">You → Claude Code</span><div class="rp-bub mono"><p>/next</p></div></li>
+<li class="rp-row rp-code"><span class="rp-who">Claude Code · the builder</span><div class="rp-bub"><span class="rp-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="rp-line">Building M1-T3 · habit list</span><span class="rp-line"><span class="rp-ok">✓</span> it builds</span><span class="rp-line"><span class="rp-ok">✓</span> no errors in the code</span><span class="rp-line"><span class="rp-ok">✓</span> clicked through it in a real browser</span><span class="rp-line"><span class="rp-ok">✓</span> client A can’t see client B’s data</span><span class="rp-line"><span class="rp-ok">✓</span> work saved</span></div></li>
+<li class="rp-row rp-you"><span class="rp-who">You → Claude</span><div class="rp-bub"><p>done</p></div></li>
+<li class="rp-row"><span class="rp-who">Claude · the planner</span><div class="rp-bub"><span class="rp-dots" aria-hidden="true"><i></i><i></i><i></i></span><div class="rp-pl"><p><b>What changed</b>The habit list is live and matches your design.</p><p><b>Anything risky?</b>Nothing risky.</p><p><b>What you need to do</b>Open it on your phone and tick a habit.</p></div><span class="rp-stamp">VERIFIED</span></div></li>
+</ol>
+<p class="rp-foot">Rather not do any of this yourself? <a href="#built-for-you">Fabricaite builds it for you.</a></p>
 </div>
 <p class="hand quote">Two AIs check the work before you ever have to. You’re the last resort, not the first.</p>
 </div>
@@ -553,11 +609,28 @@ body{margin:0;background:#0E2A52}
 </div>
 </div>
 </section>
+<section class="sec" id="faq">
+<div class="wrap">
+<p class="sheet">Sheet 08 / Questions</p>
+<h2 class="disp h2">What people ask first.</h2>
+<div class="faq">
+<details class="qa"><summary>Do I need to know how to code?</summary><div class="qa-a"><p>No. Build Mode writes the instructions for Claude Code and checks what comes back. You’ll see the odd technical word, but each one comes with a plain explanation. You just need to be happy following steps and trying out what it builds.</p></div></details>
+<details class="qa"><summary>What does it cost?</summary><div class="qa-a"><p>Build Mode is free. You’ll need a Claude plan that includes Claude Code, and whatever you build needs somewhere to live online. Some hosts are free until you have real users; others, like Railway, charge from the first month. Build Mode tells you the likely cost before you start.</p></div></details>
+<details class="qa"><summary>What do I need to get started?</summary><div class="qa-a"><p>The Claude app and Claude Code, a free GitHub account (where your project’s files are kept safe), and a folder for the project. At the start, Build Mode checks what you’ve got and plans around anything missing.</p></div></details>
+<details class="qa"><summary>What can I build with it?</summary><div class="qa-a"><p>It’s strongest at things that run in a browser: websites, web apps, dashboards, booking tools, client portals, apps with logins. Tell it your idea and it’ll say how it would build it.</p></div></details>
+<details class="qa"><summary>How long does it take?</summary><div class="qa-a"><p>It depends on the idea. Build Mode splits the work into small steps, so you see something working early and keep adding to it, one step at a time.</p></div></details>
+<details class="qa"><summary>Is what it builds safe?</summary><div class="qa-a"><p>Every save is checked for passwords left in the code and add-ons with known security holes, and any app with more than one customer gets a test that stops one customer seeing another’s data. If your app handles money or sensitive information, it’s still worth an experienced eye before real customers use it.</p></div></details>
+<details class="qa"><summary>What if I get stuck?</summary><div class="qa-a"><p>Just say so: “it’s stuck”, “this error” or “put it back”. It works out what went wrong and writes the fix. If you’d rather not deal with any of it, <a href="#built-for-you">Fabricaite can take it from there.</a></p></div></details>
+<details class="qa"><summary>Who made it?</summary><div class="qa-a"><p>Sam Carr, who builds integrations and custom software for small businesses at Fabricaite in Leeds. It’s the method he uses on client work, shared for free.</p></div></details>
+</div>
+</div>
+</section>
+
 <section class="fab-band" id="built-for-you" aria-labelledby="bfy-h">
 <div class="wrap">
 <div class="fab-head">
 <div>
-<p class="sheet">Sheet 08 / Or skip the build</p>
+<p class="sheet">Sheet 09 / Or skip the build</p>
 <h2 class="disp h2" id="bfy-h">Rather have it built for you?</h2>
 <p class="lede">Build Mode was written by Sam Carr, and it’s the method he uses on every Fabricaite job. The method is free, but using it still means doing the work yourself. With Fabricaite, it gets done for you, by the person who wrote it.</p>
 </div>
@@ -820,6 +893,41 @@ body{margin:0;background:#0E2A52}
       } catch (e) { b.textContent = 'Select the text to copy'; reset(); }
     });
   });
+
+
+  /* ---------- Watch a build ---------- */
+  (function () {
+    var chat = $('rpChat'); if (!chat) return;
+    var rows = Array.prototype.slice.call(chat.children), timers = [], played = false;
+    function clear() { timers.forEach(clearTimeout); timers = []; }
+    function showAll() {
+      clear();
+      rows.forEach(function (r) { r.classList.remove('typing'); r.classList.add('on'); Array.prototype.forEach.call(r.querySelectorAll('.rp-line'), function (l) { l.classList.add('on'); }); });
+    }
+    function at(ms, fn) { timers.push(setTimeout(fn, ms)); }
+    function play() {
+      clear(); played = true;
+      rows.forEach(function (r) { r.classList.remove('on', 'typing'); Array.prototype.forEach.call(r.querySelectorAll('.rp-line'), function (l) { l.classList.remove('on'); }); });
+      var t = 300;
+      rows.forEach(function (r) {
+        var you = r.classList.contains('rp-you');
+        if (you) { t += 700; at(t, function () { r.classList.add('on'); }); t += 300; return; }
+        at(t, function () { r.classList.add('typing'); });
+        t += 1100;
+        at(t, function () { r.classList.remove('typing'); r.classList.add('on'); });
+        var lines = r.querySelectorAll('.rp-line');
+        Array.prototype.forEach.call(lines, function (l, j) { at(t + 150 + j * 480, function () { l.classList.add('on'); }); });
+        t += lines.length * 480 + 600;
+      });
+    }
+    $('rpPlay').addEventListener('click', play);
+    $('rpAll').addEventListener('click', showAll);
+    if (reduce || !('IntersectionObserver' in window)) { showAll(); return; }
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting && !played) { play(); io.disconnect(); } });
+    }, { threshold: 0.3 });
+    io.observe(chat);
+  })();
 
   /* ---------- Live data from GitHub ---------- */
   function cached(key, url, asText) {
