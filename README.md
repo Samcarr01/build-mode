@@ -23,6 +23,18 @@ on trust.
 
 ---
 
+## What is new in 3.1.1
+
+- **Live projects move to branches without being asked.** If a project is already live
+  and still saves straight to the live site, Sync and Upgrade now put the Go live tasks
+  on the roadmap as the next job and tell you in the three plain lines. Before, they
+  only offered it, so an older live project could stay on `main` for good.
+- **Posting counts as live.** A build that sends, posts or charges for real (emails,
+  social posts, payments) now counts as live, as well as one with real users, a client
+  using it or the real domain.
+- **No project files change,** so the setup version stays at 3.1.0 and nothing needs an
+  upgrade.
+
 ## What is new in 3.1.0
 
 Checked against Claude Code v2.1.333 and the hosts' docs on 1 December 2026, plus fixes.

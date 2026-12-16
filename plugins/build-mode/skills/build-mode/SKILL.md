@@ -317,7 +317,7 @@ The user says the work is done. Your job is to find out whether it is.
 
 5. **Ask the user only what the tools cannot settle** - a judgement call, not "does it work", because you just looked. One question, never a checklist.
 
-6. Update `docs/ROADMAP.md` and add a Cowork note to `docs/PROGRESS.md` saying what you checked and how. If the roadmap has a live line, say how many tasks are left before it, and flag any real use that has started early (see `references/branch-mode.md`).
+6. Update `docs/ROADMAP.md` and add a Cowork note to `docs/PROGRESS.md` saying what you checked and how. If the roadmap has a live line, say how many tasks are left before it. If the build is live but the Deploying section of `CLAUDE.md` does not say branch mode, queue the Go live tasks as the next job without asking (see `references/branch-mode.md`).
 
 7. Learn (below), then offer the next task.
 
