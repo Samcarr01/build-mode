@@ -1,6 +1,6 @@
 # Branch mode - going live
 
-Before launch, every task commits straight to `main`. That is right while nobody is using the thing: fewer moving parts, and a bad push breaks nothing that matters. The day the build has a real user, a client relying on it, or the real domain pointed at it, every push to `main` is a release. From then on the project runs in **branch mode**: every task on its own branch, a preview of it to check, and the user's merge as the one moment it goes live.
+Before launch, every task commits straight to `main`. That is right while nobody is using the thing: fewer moving parts, and a bad push breaks nothing that matters. The day the build has a real user, a client relying on it, the real domain pointed at it, or anything it sends, posts or charges reaching real people or accounts, every push to `main` is a release. From then on the project runs in **branch mode**: every task on its own branch, a preview of it to check, and the user's merge as the one moment it goes live.
 
 What that buys: a pushed branch cannot break production, so `/checkpoint` pushes every task without a decision to make; Sync checks the change on a preview before any real user sees it; and an unmerged pull request is the cheapest undo there is.
 
@@ -23,10 +23,11 @@ Now: Building - commits go straight to main
 
 - **The Go live tasks are the last tasks of the milestone before the line**, each with a normal ID (`M2-T6 Go live: preview wiring`), so the switch is finished before anyone real arrives. Every milestone after the line carries `(live)` in its heading.
 - **Before the line, Claude Code flags and never decides.** The Deploying section of `CLAUDE.md` carries one extra rule: `Before the live line (<milestone>): if a task would make something real early - point the real domain, send to a real address, take a real payment, invite a real user - stop and say so before doing it.` The roadmap belongs to Cowork, and the call is the user's.
-- **Sync watches it.** Two tasks from the line, say so in the Sync note and the handover. If Sync sees real use before the line (the domain pointed, real sign-ups, a client already relying on it), offer to move the line forward in one line.
+- **Sync watches it.** Two tasks from the line, say so in the Sync note and the handover. If Sync sees real use before the line (the domain pointed, real sign-ups, a client already relying on it, real posts or emails going out), the line has been passed: move it forward now, as the next bullet says, and tell the user in the three plain lines rather than asking.
 - **Moving the line is a Replan.** Mark the old Go live tasks `~~cut~~ (moved)` and add them again with new IDs in the new milestone, because IDs never move or get reused. Update the `Live line` row.
 - **When the Go live tasks are done,** the `Now:` line becomes `Live - branch mode since <date>`.
-- **A project from before this has no live line.** Offer one in a single line at its next Sync. Until it has one, "it's live" or "we've launched" still triggers the Go live tasks straight away.
+- **A project from before this has no live line.** If it is not live yet, offer one in a single line at its next Sync. Until it has one, "it's live" or "we've launched" still triggers the Go live tasks straight away.
+- **Already live and not in branch mode: queue it, do not ask.** When Sync or Upgrade finds a live build whose Deploying section in `CLAUDE.md` does not say branch mode, the Go live tasks go on the roadmap as the next job, with new IDs, and the `Live line` row becomes `passed <date> (already live)`. Only a task already handed over to Claude Code finishes first. Say so in the three plain lines instead of asking whether to add them or suggesting a later slot; the user can still move them with a Replan. If Upgrade's live-project task is already on the roadmap, the customer A/B test and the backup practice (step 5) point at that task rather than being added twice.
 
 ## Going live, once per project
 
