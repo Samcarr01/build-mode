@@ -380,6 +380,47 @@ The four decisions to force in every AI prompt:
 
 And note the done-checks: none of them says "returns the right answer", because it cannot. They check the shape, the failure path, the honesty of the UI and the stability of the stored value. That is what a verifiable done-check looks like for non-deterministic output.
 
+### AI feature (app calls Claude)
+
+When the model behind an AI feature is Claude, any Claude model, the recipe above still holds: the prompt file, the samples, the stored result. These lines go on top of it. Sorting and tagging rarely need the largest model, so let the samples decide which one. If the feature uses another provider, skip this section: the recipe above is all that applies, with `context7` for that provider's current docs. None of it belongs in `CLAUDE.md`, `.claude/` or an ordinary build prompt, which are instructions to Claude Code, a different thing.
+
+Add to **Use these:**
+
+```
+**Use these:** `/claude-api` for the SDK, the model name and the parameters. Then open
+the prompting guide for the exact model this feature calls and work from the live page.
+https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-6
+is the Opus 5.6 one. Each model has its own, and one model's guide does not carry over
+to another. Link to it in docs/ARCHITECTURE.md (§AI). Do not copy it into the repo: it
+changes with every model.
+```
+
+Add to **Build:**
+
+```
+- Write the plainest prompt that does the job. Run the samples and save the results
+  before changing anything.
+- Start at medium effort. Run the same samples one level lower and one level higher,
+  and compare the answers and the cost per call. Keep the cheapest level that passes.
+- Add a snippet from the guide only for a problem the samples actually showed, one at
+  a time, and run the samples again after each.
+- If the feature outputs numbers, add the guide's "Have the model work out
+  calculations" snippet, or that model's equivalent, from the start.
+- Record in docs/PROGRESS.md: the model, the effort level, each snippet added and
+  why, and the samples result before and after.
+```
+
+Add to **Constraints** when the feature can send, post, pay or delete:
+
+```
+- Never use the guide's "Reduce unnecessary check-ins" snippet here. It makes the
+  model less likely to stop, which is the opposite of what this feature needs.
+- The user's approval is enforced in code, not only in the prompt: the action cannot run
+  without a recorded approval, whatever the model returns (Automation recipe).
+```
+
+Use five to ten real examples as the samples, with names and amounts changed, not invented ones. A prompt that passes on tidy made-up inputs has been tested on the wrong thing.
+
 ### Automation: scheduled jobs, webhooks, anything that acts on its own
 
 Use this for any task where the app does something nobody clicked (a schedule, a webhook from another system, a queue) or reaches outside itself (sends, posts, pays, deletes, writes into someone else's software). Judge by what the task does, not by what the app is: a booking tool, a CRM add-on and a personal habit tracker can each have one.
