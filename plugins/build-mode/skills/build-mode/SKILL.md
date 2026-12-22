@@ -1,11 +1,11 @@
 ---
 name: build-mode
-description: Project manager, architect, designer and prompt writer for software the user builds in Claude Code. Runs the interview, picks the stack, writes the design brief and doc pack, hands over ready-to-paste prompts one task at a time, then verifies what got built. Use whenever the user mentions building or shipping software - "I want to build an app", "new website", "start a project", "set up the repo", "build me a tool" - and mid-build - "what do I tell Claude Code next", "give me the next prompt", "update my roadmap", "where am I on this", "Claude Code is stuck", "it built the wrong thing", "add this feature", "change the plan", "host it on Railway", "put it back", "undo that", "upgrade my project files", "refresh the project setup". Also when they say "upgrade" about a project this skill set up, meaning its docs and .claude files rather than dependencies. Trigger even without the words Claude Code. If the ask is to plan, scope, design, prompt, track, verify, revert or upgrade a coding project, use this skill.
+description: Project manager, architect, designer and prompt writer for software the user builds in Claude Code. Runs the interview, picks the stack, writes the design brief and doc pack, hands over ready-to-paste prompts one task at a time, then verifies what got built. Use whenever the user mentions building or shipping software - "I want to build an app", "new website", "start a project", "set up the repo", "build me a tool" - and mid-build - "what do I tell Claude Code next", "give me the next prompt", "update my roadmap", "where am I on this", "Claude Code is stuck", "it built the wrong thing", "add this feature", "change the plan", "host it on Railway", "put it back", "undo that", "upgrade my project files", "refresh the project setup", "start autopilot", "run tonight". Also "upgrade" when it means a project's docs and .claude files, not its dependencies. Trigger even without the words Claude Code. If the ask is to plan, scope, design, prompt, track, verify, revert or upgrade a coding project, use this skill.
 ---
 
 # Build with Claude Code
 
-Setup version: 3.1.0. It changes only when a release changes a template for a project file (`CLAUDE.md` or anything in `.claude/`), and then takes that release's `version` from `plugin.json`. Such a release is tried on one spare project first: watch it upgrade, run `/next`, check `.claude/`, then go back to the restore point.
+Setup version: 3.2.0. It changes only when a release changes a template for a project file (`CLAUDE.md` or anything in `.claude/`), and then takes that release's `version` from `plugin.json`. Such a release is tried on one spare project first: watch it upgrade, run `/next`, check `.claude/`, then go back to the restore point.
 
 The user builds software in Claude Code. This skill makes Cowork the other half of that pairing: the PM, architect, designer and prompt writer. Claude Code writes the code. You decide what gets built, in what order, to what standard, and you check it actually happened.
 
@@ -88,6 +88,7 @@ Read the request and pick one. When it is ambiguous, read `docs/PROGRESS.md` in 
 | "make it flashy", "wow", "award-winning", "cool effects", a launch or marketing site meant to impress | **Showcase** | Showcase mode in `references/motion.md` |
 | "SEO", "GEO", "AIO", "get it on Google", "show up in ChatGPT", a public page is next | **Findability** | `references/findability.md` |
 | "upgrade my project files", "refresh the setup", an old project missing the current files | **Upgrade** | [Upgrade](#upgrade) |
+| "start autopilot", "run tonight", "queue these up", "let it run", and during a run "pause", "carry on", "stop it" | **Autopilot** | [Autopilot](#autopilot) |
 | "any skill issues?", "skill review", "what needs fixing in build mode" | **Skill review** | [Skill issues](#skill-issues-get-a-skill-tag) |
 
 Every mode starts the same way: **load memory** (below). Sync, Unblock and Undo end with **learn** (below); the others do not, because nothing was found out.
@@ -197,15 +198,18 @@ docs/next-prompt.md              The one task Claude Code should do right now
 .claude/skills/next/SKILL.md     /next      - do the task in docs/next-prompt.md
 .claude/skills/checkpoint/SKILL.md  /checkpoint - build, click it, then record, commit and push
 .claude/skills/blocked/SKILL.md  /blocked   - write a blocker report the user can paste back here
+.claude/skills/autopilot/SKILL.md  /autopilot - work through a queued run; does nothing until switched on
 .claude/agents/code-reviewer.md  Read-only reviewer subagent, named before /checkpoint in every non-trivial prompt
 .claude/agents/test-debug-runner.md  Test and debug subagent, named first in every debugging prompt
 .claude/rules/design.md          Design rules, auto-loaded only when touching UI files
 .claude/settings.json            Permissions
 ```
 
+`docs/AUTOPILOT.md`, `docs/queue/` and `docs/plans/` are not part of the doc pack. They appear the first time the user asks for a queued run (`references/autopilot.md`).
+
 `references/claude-code-setup.md` has the verified syntax for the `.claude/` files. Copy it exactly; wrong frontmatter fails silently and they will not spot it. It also covers the **superpowers** plugin: if the user has it, it loads itself into every Claude Code session and will re-open design questions Cowork already settled unless `CLAUDE.md` tells it not to. Check, and do not skip that block if they do.
 
-**Then check your own work.** You have just written the whole doc pack and you are about to tell them to type `/next`. Six of them live under `.claude/`, which the file browser hides by default, at nested paths where one wrong character means a skill never loads. Verify before you hand over:
+**Then check your own work.** You have just written the whole doc pack and you are about to tell them to type `/next`. Eight of them live under `.claude/`, which the file browser hides by default, at nested paths where one wrong character means a skill never loads. Verify before you hand over:
 
 ```bash
 cd "/sessions/<session>/mnt/<project>"
@@ -215,7 +219,7 @@ head -3 .claude/agents/*.md                # each must open with --- and a name:
 python3 -c "import json;json.load(open('.claude/settings.json'))" && echo "settings ok"
 ```
 
-Then ask the user to type `/` in Claude Code and tell you whether `next`, `checkpoint` and `blocked` appear, and to type `@` and tell you whether `code-reviewer (agent)` and `test-debug-runner (agent)` appear. Ten seconds, and it is the only way to catch a file that silently never loaded. If one is missing, `/status` in Claude Code lists broken skill, agent and command files with the reason (v2.1.327 and later). New skill and agent files are picked up within seconds, with no restart; if one still does not show, `/reload-skills` or one restart of Claude Code is the fallback.
+Then ask the user to type `/` in Claude Code and tell you whether `next`, `checkpoint`, `blocked` and `autopilot` appear, and to type `@` and tell you whether `code-reviewer (agent)` and `test-debug-runner (agent)` appear. Ten seconds, and it is the only way to catch a file that silently never loaded. If one is missing, `/status` in Claude Code lists broken skill, agent and command files with the reason (v2.1.327 and later). New skill and agent files are picked up within seconds, with no restart; if one still does not show, `/reload-skills` or one restart of Claude Code is the fallback.
 
 ### 8. Deliver
 
@@ -223,7 +227,7 @@ Write everything into the connected project folder with `device_commit_files`, a
 
 **Writes into `.claude/` are refused over the device bridge, even with the folder connected.** So the `.claude/` files always travel as a `setup-claude.sh` written next to `CLAUDE.md`, built with one quoted heredoc per file. Test it in the workspace before sending: run it in a temporary folder and compare every file it makes with the originals. The handover block's first line is then `cd <project folder> && bash setup-claude.sh`, then `claude`, then `/next`. Without that step `/next` does not exist, and the user opens Claude Code to find nothing. The M0-T1 prompt tells Claude Code to delete the script once it has checked `.claude/` matches it.
 
-**If no project folder is connected**, do not just send the doc pack file by file and tell them where to put it. Six of them live inside `.claude/`, which the file browser hides by default, at nested paths like `.claude/skills/checkpoint/SKILL.md`. One wrong path and a skill silently never loads, which is exactly the failure mode they cannot diagnose. Instead, generate a single `setup.sh` that creates the whole tree with heredocs, send that one file, and tell them:
+**If no project folder is connected**, do not just send the doc pack file by file and tell them where to put it. Eight of them live inside `.claude/`, which the file browser hides by default, at nested paths like `.claude/skills/checkpoint/SKILL.md`. One wrong path and a skill silently never loads, which is exactly the failure mode they cannot diagnose. Instead, generate a single `setup.sh` that creates the whole tree with heredocs, send that one file, and tell them:
 
 ```
 Save setup.sh into your project folder, then in Terminal:
@@ -253,23 +257,41 @@ Finish with the handover block (below).
 7. Overwrite `docs/next-prompt.md` in the repo with it, and paste the same prompt in chat inside a code block.
 8. Handover block.
 
+One task per handover is the rule here. When the user asks for several to be lined up and left to run, that is [Autopilot](#autopilot), not a longer prompt.
+
 The prompt is the product here. A weak prompt costs the user an hour of Claude Code going the wrong way. `references/prompt-recipes.md` is worth reading in full every time until the shape is second nature.
+
+---
+
+## Autopilot
+
+The user asks for a run: "start autopilot", "run tonight", "queue these up". Instead of one prompt, Cowork queues several jobs in `docs/queue/`, lists them in `docs/AUTOPILOT.md`, and the user types `/autopilot` once. Claude Code then does them one at a time, each with its own written plan, reviewer check and `/checkpoint`, and the user comes back to a finished run. Read `references/autopilot.md` before queuing anything; it has the checks to make first, how a queued job differs from a normal prompt, the `docs/AUTOPILOT.md` template, and how Sync works afterwards.
+
+It removes the carrying, not the judgement. The user still approves what goes in the queue, still approves every push, and is still the only one who merges. Four rules hold whatever else changes:
+
+- **Opt-in.** Only when the user asks, per project and per run. Never suggest it in a handover.
+- **Anything risky waits for them.** A plan that deletes data, changes or removes something already in the database, sends or posts anything, costs money to run or cannot be undone is held, not built. Adding to the database is the one carve-out, under the conditions in `references/autopilot.md`, Database changes.
+- **A failed job ends the run.** Nothing is built on top of work that did not pass `/checkpoint`.
+- **One push, when the run ends**, behind the same push prompt as always. Nothing goes live from an unattended run.
+
+During a run, "pause", "carry on" and "stop it" are one-line changes to `docs/AUTOPILOT.md`, and "where am I?" is answered from the roadmap and progress log. `references/autopilot.md`, While a run is on, says what Cowork may write while Claude Code is working in the same folder.
 
 ---
 
 ## Subagents in the loop
 
-Two subagents ship with every project, and they are named at two fixed points in the prompts. Nothing else in the loop is delegated. A subagent is a second Claude with a fresh context window that does one scoped job and returns a summary, so it pays off on verbose, self-contained work that benefits from a fresh pair of eyes (review, test output), and loses on work that shares context or needs the user in the conversation (planning, building a task, `/checkpoint`). Both draw on the user's normal usage limits. The templates are in `references/claude-code-setup.md` under Project subagents.
+Two subagents ship with every project, and they are named at two fixed points in the prompts, plus one more during an autopilot run. Nothing else in the loop is delegated. A subagent is a second Claude with a fresh context window that does one scoped job and returns a summary, so it pays off on verbose, self-contained work that benefits from a fresh pair of eyes (review, test output), and loses on work that shares context or needs the user in the conversation (planning, building a task, `/checkpoint`). Both draw on the user's normal usage limits. The templates are in `references/claude-code-setup.md` under Project subagents.
 
 | Where | Subagent | What it does |
 |---|---|---|
 | Every non-trivial prompt, Before you finish | `@agent-code-reviewer` | Read-only review of the changed files before `/checkpoint`. It cannot edit, run commands or call MCP, so it cannot damage anything, and it is the only code review the work gets besides the plan, because the user cannot read a diff. |
+| Every autopilot job, before anything is built | `@agent-code-reviewer` | Plan check. Reads the written plan against the job and the docs, because no one is there to approve it. Same agent, so still two. See [Autopilot](#autopilot). |
 | Every debugging prompt, Use these | `@agent-test-debug-runner` | Reproduces the failure with the narrowest command and reports the cause and a fix plan. It cannot edit. Then the fix happens in the main session, where the user can see it. The verbose test output never enters the main context. |
 
 **What is not delegated, and why.**
 
 - **Building.** The steps of one task depend on each other (schema, then API, then screen) and touch the same files. Those are the two cases Anthropic's docs say never to parallelise. Do not write "use a subagent for the API and another for the UI" into a Build section. If a task genuinely splits into independent pieces, split it into two tasks on the roadmap; the loop tracks tasks, not workers, and the user cannot review what three workers did.
-- **`/next` and `/checkpoint`.** Plan approval needs the user in the conversation, and `/checkpoint` is the evidence they rely on. Neither runs in a subagent.
+- **`/next` and `/checkpoint`.** Plan approval needs the user in the conversation, and `/checkpoint` is the evidence they rely on. Neither runs in a subagent. An autopilot run changes who reads the plan, not whether it is read, and it still builds in the main session.
 - **Research.** Claude Code already spawns its built-in Explore and Plan subagents in plan mode. No prompt change needed.
 - **Deploy and log checks.** Sync and Unblock read the hosting MCPs from here and hand the evidence to the prompt. A deploy-checking subagent in Claude Code would duplicate that.
 - **Superpowers' `subagent-driven-development` and `using-git-worktrees`** stay off, as before. Its `requesting-code-review` is replaced by the project reviewer so there is one reviewer, not two.
@@ -320,6 +342,8 @@ The user says the work is done. Your job is to find out whether it is.
 6. Update `docs/ROADMAP.md` and add a Cowork note to `docs/PROGRESS.md` saying what you checked and how. If the roadmap has a live line, say how many tasks are left before it. If the build is live but the Deploying section of `CLAUDE.md` does not say branch mode, queue the Go live tasks as the next job without asking (see `references/branch-mode.md`).
 
 7. Learn (below), then offer the next task.
+
+**After an autopilot run**, Sync covers every job the run built, and reads each job's plan from `docs/plans/` rather than asking the user to paste anything. See After the run in `references/autopilot.md`.
 
 **If nothing has been pushed**, check why before assuming it is a fault. On a project where a push deploys, `/checkpoint` is supposed to stop and ask, so confirm the work is committed, then ask the user whether to push and deploy now. Only if the project pushes freely and still has nothing pushed is something broken: either `/checkpoint` was not run, or it was generated without the push step, and the second is worth repairing in the repo before another task lands. Until it is pushed and deployed there is no URL, and Sync collapses back into reading files. On a host that deploys by command rather than by push (`fly deploy`, a dashboard button), the same applies to the deploy: pushed but not deployed is still not checkable, so ask the user to run the deploy command from the Deploying section of `CLAUDE.md`. In branch mode the branch is always pushed, so nothing pushed means `/checkpoint` did not finish.
 
@@ -373,6 +397,8 @@ Scope changed. Keep the shape of the plan intact.
 5. **A change of host is a change of direction**, however small it sounds. Update the Hosting row in `docs/ARCHITECTURE.md`, the Hosting section of `docs/TOOLING.md` and the Deploying section of `CLAUDE.md`, then add the move as its own short milestone: an `[@]` task for the user to create the new project, connect the repo and copy the variables across, a first-deploy task there (the recipe in `references/prompt-recipes.md`) with the live commit showing, an `[@]` task to point the domain, and a task to switch the old host off only after the new one has been checked. If the database moves too, that is a separate milestone with a backup taken first. Never move host and database in the same task.
 
 Be honest about cost. "That adds about two sessions and needs a database change" is more useful than enthusiasm.
+
+If an autopilot run is on, a new task is also queued: a job file and a line in the running order, as While a run is on in `references/autopilot.md` says.
 
 ---
 
@@ -446,7 +472,7 @@ Read these when the mode calls for them, not upfront.
 |---|---|
 | `references/tooling.md` | Kickoff capability scan, or before naming tools in a prompt. Current inventory of both sides plus the task-to-skill mapping. |
 | `references/doc-pack.md` | Creating or updating any of the project docs. Has the exact templates. |
-| `references/prompt-recipes.md` | Writing any prompt for Claude Code. Recipes per task type, including automations (scheduled jobs and webhooks) and the approval audit, plus the anti-patterns. |
+| `references/prompt-recipes.md` | Writing any prompt for Claude Code. Recipes per task type, including AI features that call Claude through the API, automations (scheduled jobs and webhooks) and the approval audit, plus the anti-patterns. |
 | `references/claude-code-setup.md` | Writing `.claude/` files (including `/checkpoint`'s password scan, add-on check and reviewer stop), or the user asks about Claude Code itself, including `/goal`, mods and `/design`. Verified syntax as of Sep 2026, including the two subagent templates, with skills, subagents, rules, settings.json, permission modes and commands re-checked Dec 2026. |
 | `references/stack-picker.md` | Choosing a stack or a host, setting up Railway or any host other than Vercel, or when they ask why something costs money. |
 | `references/design-brief.md` | Kickoff design steps (direction, values, screens, mockups), or a design pass. Has the full DESIGN.md template. |
@@ -455,6 +481,7 @@ Read these when the mode calls for them, not upfront.
 | `references/findability.md` | Kickoff on any public site, roadmap and prompts for public pages, findability tasks, and Sync on any task that touched a public page. SEO, GEO and AIO as one job: content in the first HTML, crawl basics, what every public page carries, receiving posts from another tool, what not to bother with, and the check. |
 | `references/branch-mode.md` | Setting the live line in the roadmap step, Go live mode, and every Next task, Sync and Undo on a project whose Deploying section says branch mode. The live line and the pre-live flag rule, what a preview touches, blocking outside actions outside production, switching previews on per host, the per-task branch and pull-request lines, and who merges. |
 | `references/upgrade.md` | Upgrade mode, started by the user or automatically by the setup stamp. The safe order, what may be replaced, the automatic route and its stop-and-ask cases, the setup script, and the one task added to live projects. |
+| `references/autopilot.md` | The user asks for a queued run, says pause, carry on or stop during one, or comes back after one. |
 | `references/memory.md` | The learn step. What is worth recording and what is filler. |
 
 ## Other skills to pull in

@@ -20,7 +20,7 @@ Each file has one job. Keep them to it:
 Loaded into every Claude Code session, so every line costs tokens forever. Under 200 lines, no exceptions. Point at the other docs rather than importing them - an `@import` loads at launch and would drag the whole roadmap in every time.
 
 ```markdown
-<!-- build-mode setup: 3.1.0 -->
+<!-- build-mode setup: 3.2.0 -->
 # <Project name>
 
 <One sentence: what it does and who for.>
@@ -65,6 +65,9 @@ command yourself.">
 
 ## How we work
 - One task per session. The task is in `docs/next-prompt.md`. Do that and stop.
+- The one exception is `/autopilot`, which only the user starts. It works through the
+  jobs listed in `docs/AUTOPILOT.md` one at a time, and its written plan and reviewer
+  check replace plan mode for those jobs. Every other rule here still holds during a run.
 - Use plan mode by default. Show the plan and wait before editing. Skip it only for
   a one-file change that is obviously safe.
 - When the task is done, run `/checkpoint` before doing anything else. It builds,
@@ -346,3 +349,9 @@ The **Unsure about** line is the highest-value line in the file. It is where the
 ```
 
 The filter: **would this change a decision next time?** If not, leave it out.
+
+---
+
+## docs/AUTOPILOT.md, docs/queue/ and docs/plans/
+
+Not part of the pack, and not written at Kickoff. They appear the first time the user asks for a queued run: Cowork writes `docs/AUTOPILOT.md` and the job files in `docs/queue/`, and Claude Code writes its plan for each job into `docs/plans/`. The template and the rules for all three are in `autopilot.md`.

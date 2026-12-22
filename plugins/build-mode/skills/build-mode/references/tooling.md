@@ -136,6 +136,7 @@ Rough mapping from task type to what to name:
 | Public pages, metadata, schema, sitemap | `references/findability.md`; SearchFit SEO's `schema-markup`, `on-page-seo` and `internal-linking` where `docs/TOOLING.md` says it is installed in Claude Code |
 | Checking it works before saying done | Playwright MCP, `webapp-testing` |
 | Any third-party library or API | `context7` MCP for the current docs |
+| A feature where the app itself calls Claude through the API | `/claude-api`, the skill that comes with Claude Code, then the live prompting guide for the model the app uses (AI feature (app calls Claude) in `prompt-recipes.md`) |
 | Charts, dashboards, KPI tiles | `ui-ux-pro-max`, plus the chart values already in `docs/DESIGN.md` |
 
 For MCP work, name the tool, not just the server: "use the Supabase MCP `get_advisors` to check the RLS policies" beats "use Supabase".
