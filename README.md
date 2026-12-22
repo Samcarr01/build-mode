@@ -23,6 +23,40 @@ on trust.
 
 ---
 
+## What is new in 3.2.0
+
+Autopilot, and a recipe for apps that call Claude.
+
+- **Autopilot: queue several jobs and leave them to run.** Say "start autopilot" or
+  "run tonight". Build Mode shows you the jobs it would queue, and after your yes you type
+  `/autopilot` once in Claude Code. It does them one at a time, each with its own written
+  plan, a check of that plan by the read-only reviewer, and the usual `/checkpoint`. You
+  stop carrying messages between the two sides.
+- **You still make the calls that matter.** Nothing is pushed until the run ends, and
+  then only behind Claude Code's usual push prompt. Nothing is merged for you. A plan
+  that deletes data, changes or removes something already in the database, sends, posts,
+  costs money or cannot be undone is held for you and not built. A job that fails its
+  checks ends the run, so nothing is built on top of broken work.
+- **Off until you ask.** Nothing changes in a project until you ask for a run, and
+  `/next` works exactly as before. A run is capped at five jobs, three on a project's
+  first run.
+- **On a live project a run is one branch and one pull request** for all its jobs, so
+  there is one preview to look at and one merge.
+- **"Pause", "carry on", "wrap it up" and "where am I?"** work from the Cowork chat
+  during a run.
+- **Autopilot is new.** Do a project's first run in the daytime, where you can watch it,
+  before you leave one running overnight.
+- **New recipe: AI feature (app calls Claude).** A short add-on to the AI feature recipe
+  for apps whose own code calls Claude through the API. Claude Code runs `/claude-api`,
+  works from the live prompting guide for the exact model, starts at medium effort and
+  compares levels on real examples, and adds guide snippets only for problems the
+  examples showed. Features that can send, post, pay or delete enforce your approval in
+  code as well as in the prompt.
+- **Project files change,** so the setup version moves to 3.2.0. A project updates
+  itself at the start of its next session: a new `/autopilot` command, a plan-check
+  section in the reviewer, two small additions to `/checkpoint` and one line in
+  `CLAUDE.md`.
+
 ## What is new in 3.1.1
 
 - **Live projects move to branches without being asked.** If a project is already live
@@ -550,7 +584,7 @@ you get one judgement question rather than a test plan.
 
 Nothing in that loop depends on you remembering anything. The repo carries the state.
 
-### Twelve modes
+### Thirteen modes
 
 It reads what you said and picks one:
 
@@ -567,6 +601,7 @@ It reads what you said and picks one:
 | "make it flashy", "wow", "award-winning" | **Showcase** |
 | "SEO", "get it on Google", "show up in ChatGPT" | **Findability** |
 | "upgrade my project files", "refresh the setup" | **Upgrade** |
+| "start autopilot", "run tonight", "queue these up" | **Autopilot** |
 | "any skill issues?", "skill review" | **Skill review** |
 
 ---
@@ -585,18 +620,22 @@ It reads what you said and picks one:
 | `docs/TOOLING.md` | What is actually available, so plans do not assume tools you lack |
 | `docs/next-prompt.md` | The current prompt, overwritten each time |
 
-It also sets up `.claude/skills/` in the repo so you get `/next`, `/checkpoint` and
-`/blocked` inside Claude Code, `.claude/agents/` with the read-only `code-reviewer` and
+It also sets up `.claude/skills/` in the repo so you get `/next`, `/checkpoint`,
+`/blocked` and `/autopilot` inside Claude Code, `.claude/agents/` with the read-only `code-reviewer` and
 the `test-debug-runner`, plus a `paths:`-scoped design rule that only loads when
 Claude Code touches a UI file.
+
+When you ask for an autopilot run it also writes `docs/AUTOPILOT.md` (the on, paused or
+off switch and the running order), one file per queued job in `docs/queue/`, and Claude
+Code's plan for each job in `docs/plans/`.
 
 ---
 
 ## What is actually in here
 
-Thirteen files. The bulk of it is not prose, it is specifics:
+Fourteen files. The bulk of it is not prose, it is specifics:
 
-- **`SKILL.md`** - the twelve modes, the memory rules, the folder discipline
+- **`SKILL.md`** - the thirteen modes, the memory rules, the folder discipline
 - **`references/stack-picker.md`** - default stack and when to deviate, with costs, and
   hosting: Vercel, Railway (including Railway Postgres), and the five questions that
   make any other host work
@@ -615,9 +654,12 @@ Thirteen files. The bulk of it is not prose, it is specifics:
 - **`references/upgrade.md`** - bringing a project already under way up to date: the
   safe order, the automatic route and when it stops to ask, the setup script, and the
   one task added to projects that are already live
+- **`references/autopilot.md`** - queued runs: the checks before switching on, choosing
+  and writing the jobs, the status file, pause and carry on, what Claude Code does on
+  each job, Sync after a run, and what always stays with you
 - **`references/doc-pack.md`** - exact templates for every document
 - **`references/prompt-recipes.md`** - the six-part prompt shape, plus worked recipes for
-  the first deploy, a new screen, a third-party integration, an LLM feature, an
+  the first deploy, a new screen, a third-party integration, an LLM feature (with an add-on for apps that call Claude), an
   automation, an approval audit, the customer A/B test and a bug report
 - **`references/claude-code-setup.md`** - verified `CLAUDE.md`, `.claude/rules/`, skill and
   subagent frontmatter syntax, the two subagent templates, the `/checkpoint` safety

@@ -38,6 +38,8 @@ Every prompt has the same six parts, in this order. The order matters: context b
 
 The reviewer line is left out of exactly two prompts: the scaffold task, which is generated boilerplate, and a trivial one-file change, the same case that skips plan mode. Everything else gets it. The reviewer cannot edit, so "fix anything it marks" is an instruction to the main session, and the prompt names the files because a subagent cannot see the conversation.
 
+**A prompt written for an autopilot queue** is this same shape with five small differences, the plan-mode line among them. They are listed under Writing a queued job in `autopilot.md`. It is still one task per prompt: a run is several prompts, not one long one.
+
 And a plan-mode line at the top of every prompt except a trivial one-file change:
 
 ```
