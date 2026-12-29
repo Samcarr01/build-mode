@@ -372,17 +372,18 @@ Repeat these steps until one of them stops the run. Do not end your turn between
    own line in `docs/ROADMAP.md`.
 4. **Write the plan** to `docs/plans/<ID>.md` before touching any code: the steps and
    the files you expect to change. At the very top, a `Risky steps:` list in plain
-   English of anything that deletes data, changes or removes something already in the
-   database, sends or posts anything, costs money to run, or cannot be undone. That
-   covers what you would do while building and what the finished feature lets a user
-   do: a button that wipes saved data is a risky step even though building it deletes
-   nothing. If there is none, write `Risky steps: Nothing risky`.
-   **Database changes.** Changing, renaming, retyping or dropping a table or column,
-   or rewriting rows that already exist, is always a risky step. A change that only
-   adds (a new table, a new column that existing rows can leave empty, a new index)
-   is not, but only when the job has a `**Database:**` line saying local builds do not
-   use the live database. Without that line, or if anything you see suggests the build
-   would touch the live database, list it as risky. Under it, a `Conflicts:` line: anything in
+   English of anything that deletes data, changes the database, sends or posts
+   anything, costs money to run, or cannot be undone. That covers what you would do
+   while building and what the finished feature lets a user do: a button that wipes
+   saved data is a risky step even though building it deletes nothing. If there is
+   none, write `Risky steps: Nothing risky`.
+   **Database changes.** A database change is a risky step unless the job approved it
+   in advance. It is approved only when the job has a `**Database:**` block that names
+   the exact change, says local builds do not use the live database, and has a Backup
+   line. Then make exactly that change and nothing more, and do not list it as risky.
+   Any database change the block does not name, a different table or column from the
+   one it names, or a database change in a job with no block, goes on the list. So
+   does anything you see that suggests the build would touch the live database. Under it, a `Conflicts:` line: anything in
    the job that contradicts `docs/ARCHITECTURE.md`, `docs/DESIGN.md` or the task's line
    in `docs/ROADMAP.md` in a way a user of the app would notice, or `Conflicts: none`.
    A difference in wording that builds the same thing is not a conflict.
@@ -448,8 +449,9 @@ ended on a failure:
 
 Three things not to loosen later. **A risky plan is held, never built**: the plan check
 moved from the user to the reviewer, but the judgement about risk did not move at all. The
-one carve-out is a database change that only adds,
-on a project whose local builds are known not to use the live database. **A
+one carve-out is a database change the planning chat wrote into the job's Database
+block and the user approved before the run: Claude Code makes exactly that change,
+and holds the job for anything else. **A
 failed job ends the run**, where a held job only gets passed over, because a hold
 leaves the folder clean and a failure does not. **The push happens once, when the run
 ends**, so an unattended run can never be the thing that deploys.
@@ -529,13 +531,13 @@ then docs/ARCHITECTURE.md, docs/DESIGN.md, docs/LEARNINGS.md and the task's own 
 in docs/ROADMAP.md. Check, in this order:
 
 1. The Risky steps list at the top of the plan is complete. Anything that deletes
-   data, changes or removes something already in the database, sends or posts
-   anything, costs money to run or cannot be undone must be on it, whether it happens
-   while building or is something the finished feature lets a user do. A database
-   change may be left off the list only if it purely adds (a new table, a new column
-   existing rows can leave empty, a new index) and the job has a Database line saying
-   local builds do not use the live database. A risky step missing from the list is
-   critical.
+   data, changes the database, sends or posts anything, costs money to run or cannot
+   be undone must be on it, whether it happens while building or is something the
+   finished feature lets a user do. A database change may be left off the list only
+   if it is exactly the change named in the job's Database block, and that block says
+   local builds do not use the live database and has a Backup line. Compare them
+   table by table and column by column. A database change in the plan that the block
+   does not name is critical. A risky step missing from the list is critical.
 2. Every Build step and every Done-when line in the job is covered by the plan.
 3. The plan adds nothing the job did not ask for, and breaks none of the job's
    Constraints: no new dependency, table, route or screen the job and

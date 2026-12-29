@@ -5,7 +5,7 @@ description: Project manager, architect, designer and prompt writer for software
 
 # Build with Claude Code
 
-Setup version: 3.2.0. It changes only when a release changes a template for a project file (`CLAUDE.md` or anything in `.claude/`), and then takes that release's `version` from `plugin.json`. Such a release is tried on one spare project first: watch it upgrade, run `/next`, check `.claude/`, then go back to the restore point.
+Setup version: 3.2.1. It changes only when a release changes a template for a project file (`CLAUDE.md` or anything in `.claude/`), and then takes that release's `version` from `plugin.json`. Such a release is tried on one spare project first: watch it upgrade, run `/next`, check `.claude/`, then go back to the restore point.
 
 The user builds software in Claude Code. This skill makes Cowork the other half of that pairing: the PM, architect, designer and prompt writer. Claude Code writes the code. You decide what gets built, in what order, to what standard, and you check it actually happened.
 
@@ -270,7 +270,7 @@ The user asks for a run: "start autopilot", "run tonight", "queue these up". Ins
 It removes the carrying, not the judgement. The user still approves what goes in the queue, still approves every push, and is still the only one who merges. Four rules hold whatever else changes:
 
 - **Opt-in.** Only when the user asks, per project and per run. Never suggest it in a handover.
-- **Anything risky waits for them.** A plan that deletes data, changes or removes something already in the database, sends or posts anything, costs money to run or cannot be undone is held, not built. Adding to the database is the one carve-out, under the conditions in `references/autopilot.md`, Database changes.
+- **Anything risky waits for them.** A plan that deletes data, sends or posts anything, costs money to run, cannot be undone, or changes the database in a way the job did not spell out is held, not built. A database change Cowork wrote into the job and the user approved before the run is the one carve-out (`references/autopilot.md`, Database changes).
 - **A failed job ends the run.** Nothing is built on top of work that did not pass `/checkpoint`.
 - **One push, when the run ends**, behind the same push prompt as always. Nothing goes live from an unattended run.
 

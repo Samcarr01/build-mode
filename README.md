@@ -23,6 +23,25 @@ on trust.
 
 ---
 
+## What is new in 3.2.1
+
+Database changes on autopilot, checked before the build as well as after.
+
+- **Cowork now decides a run's database changes up front.** In 3.2.0 a run could only
+  add to the database, and Cowork saw the change after it was built. Now Cowork writes
+  the exact change into the job and shows it to you in plain English when you approve
+  the list: what is added, changed or removed, and what would be lost. Claude Code may
+  make that change and nothing else.
+- **Changing or removing is allowed on a run too,** under the same rule, once a backup
+  is confirmed.
+- **Anything else is still held.** A database change Claude Code comes up with mid-job,
+  or one that differs from what you approved, is not built.
+- **Cowork checks again before you merge,** comparing what was built with what you
+  approved, and the merge line says in plain words what the run does to the database.
+- **Project files change,** so the setup version moves to 3.2.1. A project updates
+  itself at the start of its next session: the `/autopilot` command and the reviewer's
+  plan check.
+
 ## What is new in 3.2.0
 
 Autopilot, and a recipe for apps that call Claude.

@@ -56,22 +56,29 @@ Leave out:
 - an `[@]` task, or anything that needs them in a dashboard
 - a Go live task, a first deploy, or a change of host
 - a task whose prompt cannot be written today because it depends on how an earlier one turns out. Design polish and Design pass tasks are always this kind: they start from a Sync score that does not exist yet
-- a task that deletes data, changes or removes something already in the database, sends or posts anything, costs money to run, or cannot be undone, either while it is built or in what the finished feature lets a user do. It would be held at the plan check anyway, and leaving it out saves the run a stop. It goes through `/next`, with the plan in front of the user
-- a task that adds to the database, unless it meets the conditions under Database changes, below
+- a task that deletes data, sends or posts anything, costs money to run, or cannot be undone, either while it is built or in what the finished feature lets a user do. It would be held at the plan check anyway, and leaving it out saves the run a stop. It goes through `/next`, with the plan in front of the user
+- a task that changes the database in any way, unless it is pre-approved as Database changes, below, sets out
 
 ### Database changes
 
-Code can always be put back. Data cannot, which is why the database gets its own rule. A run may add to the database, and may not change or remove what is already there.
+Code can always be put back. Data cannot, which is why the database gets its own rule. A run may change the database only when Cowork has written the exact change into the job and the user has approved it before the run. That puts Cowork's check in front of the build as well as after it. Claude Code never decides a database change on its own during a run.
 
-- **Adding is allowed**: a new table, a new column that existing rows can leave empty, a new index.
-- **Changing or removing is always held**: a table or column renamed, retyped or dropped, or existing rows rewritten. Those happen through `/next`, while the user is around and a backup is known to exist.
-- **Only where local builds are known not to use the live database.** `docs/ARCHITECTURE.md` must say so, in a `Local development database:` line under Environment variables. If the line is missing, database jobs stay out of runs until it is there. Getting it is one small `/next` task: Claude Code works out whether local builds point at the live database and writes `separate` or `the live one`, never the connection string itself. If the answer is the live one, every database job stays with `/next`.
+A database job can be queued when all four hold:
 
-On a live project the addition reaches real data only when the user merges, and the merge line says the run contains a migration (Branch mode, below). Before the live line it runs when they approve the push.
+1. **Cowork designs the change, not Claude Code.** Work it out from the Data model in `docs/ARCHITECTURE.md` and write it into the job's Database block: every table, column or index added, changed or removed, by its exact name. If you cannot say exactly what the change is without seeing how an earlier job turns out, the job is not ready for a run.
+2. **The user has seen it in plain English.** In the approval table, each database job gets a line under it: what is added, what is changed, what is removed, and what information would be lost. "Removes the fax number column. Any fax numbers saved so far are gone for good." Their yes covers those words, so do not soften them.
+3. **Local builds do not use the live database.** `docs/ARCHITECTURE.md` must say so, in a `Local development database:` line under Environment variables. If the line is missing, database jobs stay out of runs until it is there. Getting it is one small `/next` task: Claude Code works out whether local builds point at the live database and writes `separate` or `the live one`, never the connection string itself. If the answer is the live one, every database job stays with `/next`.
+4. **A backup is confirmed, for anything that changes or removes what is already there on a project past its live line.** Check it today, do not assume it: the host's backup setting through its MCP, or the ticked roadmap task that switched backups on. Say in the block how you confirmed it. No confirmed backup, no run: the job goes through `/next`. Before the live line there is no real data yet, so no backup is needed.
+
+A pre-approved removal is the one case where a run deletes data, which is why it needs the exact words, the yes and the backup.
+
+`/autopilot` then makes exactly the change in the block and nothing more. A database change the block does not name, or a job that touches the database with no block, is held like any other risky plan.
+
+On a live project the change reaches real data only when the user merges, and the merge line says in plain words what the run does to the database (Branch mode, below). Before the live line it runs when they approve the push.
 
 **Three jobs is the default for a first run on a project, and five is the most in one run.** One Claude Code session holds every job of the run, and a session that has built five things has little room left to think about a sixth (Context hygiene, `claude-code-setup.md`). More than five is two runs with `/clear` between them. Say the number you picked and let the user change it.
 
-**Show the user the list before writing anything**, as one small table: the ID, what a user will notice, and what it needs first. Under it, one line for each task you left out and why. Their yes to that table is the approval that used to happen plan by plan, so do not skip it. Only after the yes do the job files and `docs/AUTOPILOT.md` get written.
+**Show the user the list before writing anything**, as one small table: the ID, what a user will notice, and what it needs first. Under a database job, the plain-English line from Database changes, above. Under the table, one line for each task you left out and why. Their yes to that table is the approval that used to happen plan by plan, so do not skip it. Only after the yes do the job files and `docs/AUTOPILOT.md` get written.
 
 ## Writing a queued job
 
@@ -91,7 +98,14 @@ Each job is a full prompt in the standard shape from `prompt-recipes.md`, saved 
    ```
 
 4. **In branch mode, no start line and no pull-request line.** The run has one branch and one pull request (Branch mode, below).
-5. **A Database line under Needs, only on a job that adds to the database**: `**Database:** adds <what>. Local builds use a separate database, not the live one (docs/ARCHITECTURE.md).` Write it only when that file says so. `/autopilot` holds any database job that arrives without it.
+5. **A Database block under Needs, on any job that changes the database.** Write it only when the four conditions under Database changes hold. `/autopilot` makes exactly this change, and holds the job if it arrives without the block or its plan needs anything the block does not name:
+
+   ```markdown
+   **Database:** <every table, column or index added, changed or removed, by exact name>
+   Lost: <what information goes for good, or "nothing">
+   Local builds: separate database, not the live one (docs/ARCHITECTURE.md)
+   Backup: <how it was confirmed today, or "not needed: nothing changed or removed", or "not needed: before the live line">
+   ```
 
 Do not describe how an earlier queued job was built. Point at `docs/ARCHITECTURE.md` and at the files the job itself names, which will be true by the time it runs. "The table you added in the last job" is the Assuming context anti-pattern with a delay on it.
 
@@ -171,7 +185,7 @@ When the run ends it saves its paperwork, handles the push once by the Deploying
 Claude Code has printed `Autopilot run ended`, and the user says "done" or "check it", or just comes back. Do not ask them to paste anything: the record is in the repo. A paused run is not ended, so it gets "where am I?", not this.
 
 1. Read `docs/AUTOPILOT.md`, then the PROGRESS entries the run added. Each built job has its own entry with a commit SHA, a build result and a Checked line, the same as any `/checkpoint`. Each held job has a `HELD by autopilot` entry. A queued job with neither did not run.
-2. Read `docs/plans/<ID>.md` for each built job. This is the plan that used to be read before the build. Check it did what the job asked and that `Nothing risky` was true. A risky step that got built anyway is the first finding, and a `[skill]` note.
+2. Read `docs/plans/<ID>.md` for each built job. This is the plan that used to be read before the build. Check it did what the job asked and that `Nothing risky` was true. A risky step that got built anyway is the first finding, and a `[skill]` note. For a database job, compare the migration that was built with the job's Database block, line by line, before anything else. Anything the block did not name is the first finding, and that run is not merged until the user has decided what to do about it.
 3. **If the run is not pushed yet**, say so and stop there: "Three jobs are built and saved on your computer. Approve the push in Claude Code and I'll check them live." The deployed checks need a deploy.
 4. Once it is pushed, run Sync (SKILL.md) for every job in the run, in the order they were built: the deploy or the preview, `/version`, the flow in a browser, and the design score for any screen touched. Report one compact table with a row per job: built, checked, verdict.
 5. For each held job, read its plan first. Nothing checked that plan, so judge the hold yourself: a real risk or a real mismatch goes to the user in plain words with one question, go ahead or not. A mismatch that is a slip in the job file is yours to fix, by correcting the job and saying so. Either way the task goes back to `[ ]` and runs through `/next` with the plan in front of them, not through another run.
@@ -187,7 +201,7 @@ Claude Code has printed `Autopilot run ended`, and the user says "done" or "chec
 A run is one branch and one pull request, not one per job. `/autopilot` starts from an up-to-date `main` on a branch named `autopilot-<Run>`, commits each job to it, and when the run ends it pushes the branch and opens a pull request titled `Autopilot <Run>: <the IDs built>`. That keeps the one-open-pull-request rule in `branch-mode.md`, gives the user one preview with every job in it, and leaves their merge as the single moment anything goes live.
 
 - Sync checks the one preview, job by job.
-- If any job in the run contains a migration, the merge line says so, as it does for a single task.
+- If any job in the run contains a migration, the merge line says so in plain words: what is added, changed or removed, and what is lost.
 - The push shows Claude Code's push prompt as always. A branch push deploys nothing, so the user can approve it knowing that.
 
 ## Before the live line
@@ -210,6 +224,7 @@ Nothing extra is needed. The user says "run tonight", the jobs are queued with a
 Autopilot never does these, and no wording in a job file changes that:
 
 - approve a push, merge a pull request, or run a deploy command
-- build a plan that deletes data, changes or removes something already in the database, sends or posts anything, costs money to run, or cannot be undone
+- build a plan that deletes data, sends or posts anything, costs money to run, or cannot be undone
+- change the database in any way the job's Database block did not spell out
 - do an `[@]` task
 - decide whether something looks right. Sync scores it and the user judges it
