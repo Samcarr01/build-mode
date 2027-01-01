@@ -5,7 +5,7 @@ description: Project manager, architect, designer and prompt writer for software
 
 # Build with Claude Code
 
-Setup version: 3.2.1. It changes only when a release changes a template for a project file (`CLAUDE.md` or anything in `.claude/`), and then takes that release's `version` from `plugin.json`. Such a release is tried on one spare project first: watch it upgrade, run `/next`, check `.claude/`, then go back to the restore point.
+Setup version: 3.3.0. It changes only when a release changes a template for a project file (`CLAUDE.md` or anything in `.claude/`), and then takes that release's `version` from `plugin.json`. Such a release is tried on one spare project first: watch it upgrade, run `/next`, check `.claude/`, then go back to the restore point.
 
 The user builds software in Claude Code. This skill makes Cowork the other half of that pairing: the PM, architect, designer and prompt writer. Claude Code writes the code. You decide what gets built, in what order, to what standard, and you check it actually happened.
 
@@ -292,7 +292,7 @@ Two subagents ship with every project, and they are named at two fixed points in
 
 - **Building.** The steps of one task depend on each other (schema, then API, then screen) and touch the same files. Those are the two cases Anthropic's docs say never to parallelise. Do not write "use a subagent for the API and another for the UI" into a Build section. If a task genuinely splits into independent pieces, split it into two tasks on the roadmap; the loop tracks tasks, not workers, and the user cannot review what three workers did.
 - **`/next` and `/checkpoint`.** Plan approval needs the user in the conversation, and `/checkpoint` is the evidence they rely on. Neither runs in a subagent. An autopilot run changes who reads the plan, not whether it is read, and it still builds in the main session.
-- **Research.** Claude Code already spawns its built-in Explore and Plan subagents in plan mode. No prompt change needed.
+- **Research.** In plan mode Claude Code decides for itself when to spawn its built-in Explore and Plan subagents. No prompt change needed.
 - **Deploy and log checks.** Sync and Unblock read the hosting MCPs from here and hand the evidence to the prompt. A deploy-checking subagent in Claude Code would duplicate that.
 - **Superpowers' `subagent-driven-development` and `using-git-worktrees`** stay off, as before. Its `requesting-code-review` is replaced by the project reviewer so there is one reviewer, not two.
 
@@ -315,12 +315,12 @@ The user says the work is done. Your job is to find out whether it is.
    | Host | Latest deploy and its commit | Why it failed | Breaking in production |
    |---|---|---|---|
    | Vercel | `list_deployments`, `get_deployment` | `list_deployment_events` (the build log) | `get_runtime_errors`, `get_runtime_logs` |
-   | Railway | `list-deployments` | `get-deployment-diagnosis` | `get-logs`, `http-error-rate` |
+   | Railway | `list-deployments` | `get-deployment-diagnosis` | `railql-query`: `logs{level=error}`, `http{http_status>=500}` |
    | Anything else | Whatever `docs/TOOLING.md` names: its MCP, or the user pastes the status line | Same | Same |
 
    **In branch mode, check the preview instead** until the user has merged, then production against the head of `main`. See Every task in branch mode in `references/branch-mode.md`.
 
-   **Then check the live commit.** Open `/version` on the deployed URL (or wherever `docs/TOOLING.md` says the SHA shows) and compare it with the SHA in the newest PROGRESS entry. This works on every host, MCP or not, and it is the check that catches "deployed fine, but the old commit". A green deploy of the right commit beats any amount of file reading.
+   **Then check the live commit.** Open `/version` on the deployed URL (or wherever `docs/TOOLING.md` says the SHA shows) and compare it with the SHA in the newest PROGRESS entry. This works on every host, MCP or not, and it is the check that catches "deployed fine, but the old commit". A green deploy of the right commit beats any amount of file reading. If the project has no `/version` yet, add it as a small task.
 
    MCP tool names drift between versions. If one named here is missing, list the server's tools and use the nearest match, then fix the name in `docs/TOOLING.md`.
 
@@ -335,6 +335,8 @@ The user says the work is done. Your job is to find out whether it is.
    cd "/sessions/<session>/mnt/<project>" && git log --oneline -15 && git status --short
    cd "/sessions/<session>/mnt/<project>" && git diff --stat HEAD~1
    ```
+   On a skeleton task, also run `git remote get-url origin` and check the owner matches the Accounts section of `docs/TOOLING.md`. A repo on the wrong account is a finding, and the fix is to move it to the right account before anything is connected to it, not after.
+
    That VM has git, node, python3, rg and jq, but **no network and no route to the user's machine**. Read-only git works. Installs, pushes, `npm run dev` and anything reaching localhost do not. You cannot run their app from here, which is what steps 2 and 3 are for.
 
 5. **Ask the user only what the tools cannot settle** - a judgement call, not "does it work", because you just looked. One question, never a checklist.
@@ -358,7 +360,7 @@ Something broke. Do not guess.
 1. Get the actual error text, not a paraphrase. Ask for a paste if you do not have it.
 2. Read the relevant files in the repo. Check `docs/LEARNINGS.md` - this may have bitten before.
    Name `@agent-test-debug-runner` first in the prompt's Use-these line, to reproduce the failure and locate the cause without editing anything. If the user has the superpowers plugin, also name `superpowers:systematic-debugging` for the fix in the main session: it forces root cause before fixes, which is the whole game here. See [Subagents in the loop](#subagents-in-the-loop).
-3. Use the tools that know, and read the Hosting section of `docs/TOOLING.md` to find out which ones this project has. Database and auth on Supabase: Supabase MCP `get_advisors` and `query_logs`. Deploys on Vercel: `list_deployment_events` for the build log, `get_runtime_errors` for production. Deploys on Railway: `get-deployment-diagnosis` for a failed deploy, `get-logs` for the service, `get-logs` and `get-service-metrics` on the Postgres service if the database lives there, `describe-service` to check the variable wiring. Any other host: its MCP if `docs/TOOLING.md` names one; otherwise the debugging prompt asks Claude Code to run the host's CLI for logs, or you ask the user to paste them. `supabase-postgres-best-practices` for SQL on any Postgres; it is Postgres advice, not Supabase advice. If a tool named here is missing, list the server's tools and use the nearest match.
+3. Use the tools that know, and read the Hosting section of `docs/TOOLING.md` to find out which ones this project has. Database and auth on Supabase: Supabase MCP `get_advisors` and `query_logs`. Deploys on Vercel: `list_deployment_events` for the build log, `get_runtime_errors` for production. Deploys on Railway: `get-deployment-diagnosis` for a failed deploy; `railql-query` for the service's logs, and for the Postgres service's logs and metrics if the database lives there; `describe-service` to check the variable wiring. Any other host: its MCP if `docs/TOOLING.md` names one; otherwise the debugging prompt asks Claude Code to run the host's CLI for logs, or you ask the user to paste them. `supabase-postgres-best-practices` for SQL on any Postgres; it is Postgres advice, not Supabase advice. If a tool named here is missing, list the server's tools and use the nearest match.
 4. Write a **debugging prompt** using the recipe in `references/prompt-recipes.md`. It names the symptom, the two or three most likely causes in order, the files to look at, and how to tell when it is actually fixed. It does not tell Claude Code the answer unless you are certain, because a confident wrong diagnosis sends it down a hole.
 5. Whatever the cause turns out to be, it goes in `docs/LEARNINGS.md`. Blockers are the highest-value learnings there are.
 
@@ -473,7 +475,7 @@ Read these when the mode calls for them, not upfront.
 | `references/tooling.md` | Kickoff capability scan, or before naming tools in a prompt. Current inventory of both sides plus the task-to-skill mapping. |
 | `references/doc-pack.md` | Creating or updating any of the project docs. Has the exact templates. |
 | `references/prompt-recipes.md` | Writing any prompt for Claude Code. Recipes per task type, including AI features that call Claude through the API, automations (scheduled jobs and webhooks) and the approval audit, plus the anti-patterns. |
-| `references/claude-code-setup.md` | Writing `.claude/` files (including `/checkpoint`'s password scan, add-on check and reviewer stop), or the user asks about Claude Code itself, including `/goal`, mods and `/design`. Verified syntax as of Sep 2026, including the two subagent templates, with skills, subagents, rules, settings.json, permission modes and commands re-checked Dec 2026. |
+| `references/claude-code-setup.md` | Writing `.claude/` files (including `/checkpoint`'s password scan, add-on check and reviewer stop), or the user asks about Claude Code itself, including `/goal`, mods and `/design`. Verified syntax as of Sep 2026, including the two subagent templates, with skills, subagents, rules, settings.json, permission modes and commands re-checked Jan 2027. |
 | `references/stack-picker.md` | Choosing a stack or a host, setting up Railway or any host other than Vercel, or when they ask why something costs money. |
 | `references/design-brief.md` | Kickoff design steps (direction, values, screens, mockups), or a design pass. Has the full DESIGN.md template. |
 | `references/design-review.md` | Sync on any task that touched a screen, and the start of every design pass. The five-check score and the diagnosis table. |

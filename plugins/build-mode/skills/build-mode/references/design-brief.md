@@ -207,6 +207,7 @@ Entrance: <one pattern, e.g. fade plus 8px rise>, first paint only, stagger 30 t
 Moments, three at most: <1. ... 2. ... 3. ...>
 Animate opacity and transform only. Never `transition-all`.
 Reduced motion: remove parallax, large slides, zooms and loops; other movement becomes a 150ms fade; keep colour, focus rings and spinners.
+Never: <the Never list in `motion.md`, plus anything project-specific>
 
 ## Screens
 ### <Screen name> - `docs/design/<screen>.png`

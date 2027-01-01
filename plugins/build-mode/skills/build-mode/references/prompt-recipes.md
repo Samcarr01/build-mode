@@ -89,16 +89,19 @@ follows can prove the pipeline before there is anything complicated to debug.
 
 ## Build
 1. **Scaffold in a scratch folder, not here.** `create-next-app` refuses a directory
-   that already holds `CLAUDE.md` or `.claude/`. Create a <framework> app with
+   that already holds `CLAUDE.md`. Create a <framework> app with
    TypeScript, Tailwind and the App Router in a new folder outside this project, with
-   every option spelled out so it never stops to ask.
+   every option spelled out so it never stops to ask (on Next.js, including
+   `--no-agents-md --no-agent-feedback`).
 2. Copy everything from the scratch folder into this project except `node_modules`
    and `.git`, then run `npm install` here. `CLAUDE.md`, `.claude/` and `docs/` never
    move. Delete the scratch folder. If `setup-claude.sh` is still here, check
    `.claude/` matches it, then delete it.
-3. Switch off the framework's own agent instructions file (`AGENTS.md`; on Next.js,
-   also `agentRules: false` in `next.config.ts`). `CLAUDE.md` is the only instructions
-   file this project has.
+3. Switch off the framework's own agent instructions: on Next.js, `agentRules: false`
+   in `next.config.ts`, with `experimental.agentFeedback` left unset. `CLAUDE.md` is
+   the instructions file. If `next dev` still writes a short upgrade-reminder block to
+   `AGENTS.md`, commit it as it is and leave those security reminders on. If a build
+   stops on one, tell me what it says and run the build again.
 4. Set up <UI library> with the base config.
 5. Replace the default homepage with a single page showing the project name.
 6. Add a `.gitignore` covering `.env*`, `node_modules`, `.next`. Add a `.env.example`
@@ -126,11 +129,12 @@ follows can prove the pipeline before there is anything complicated to debug.
 - Do not start the next task.
 ```
 
-Step 1 is not fussiness. It is a verified failure: with `CLAUDE.md` or `.claude/` in
-the folder, `create-next-app` prints *"The directory contains files that could conflict"*
-and exits.
+Step 1 is not fussiness. It is a verified failure: with `CLAUDE.md` in the folder,
+`create-next-app` prints *"The directory contains files that could conflict"* and exits.
 Without that line, the very first prompt of every project stalls, and Claude Code
-improvises around a collision the plan created.
+improvises around a collision the plan created. The flags matter too: Next.js's
+recommended defaults turn on agent feedback, which has coding agents draft reports and
+open review forms in the browser.
 
 `<owner>` is the user's GitHub account or their organisation, from the Accounts section
 of `docs/TOOLING.md`. Name it even when it is their own account. Left out, the repo lands
@@ -589,7 +593,7 @@ Different shape. The goal is a good diagnosis, not a fast fix.
 narrowest command and report the cause without editing anything. Then
 `superpowers:systematic-debugging` if installed - root cause before fixes.
 <Plus the database and host tools from docs/TOOLING.md: Supabase MCP query_logs,
-Vercel MCP get_runtime_errors, Railway MCP get-logs, or the host's CLI logs command.>
+Vercel MCP get_runtime_errors, Railway MCP railql-query, or the host's CLI logs command.>
 
 ## How to approach it
 Find the cause before changing anything. Say what you think is wrong and why,

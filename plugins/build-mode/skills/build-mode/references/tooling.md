@@ -86,7 +86,7 @@ Live URL: <https://...> (Sync opens this, and `/version` on it)
 Deploys when: <push to main | push to main, after GitHub Actions pass | `fly deploy`, run by the user>
 Runs on deploy: <nothing | migrations, via the pre-deploy command, against production>
 Deploy status and build logs: <Vercel MCP `list_deployments`, `list_deployment_events` | Railway MCP `list-deployments`, `get-deployment-diagnosis` | `<host>` CLI on the Claude Code side | dashboard only, user pastes>
-Runtime logs and errors: <Vercel MCP `get_runtime_errors` | Railway MCP `get-logs`, `http-error-rate` | ...>
+Runtime logs and errors: <Vercel MCP `get_runtime_errors` | Railway MCP `railql-query` (logs, HTTP errors, metrics) | ...>
 Live commit: <`/version` shows `VERCEL_GIT_COMMIT_SHA` | `RAILWAY_GIT_COMMIT_SHA` | `COMMIT_REF` baked in at build | ...>
 Variables set in: <host dashboard | `railway variables` | ...>. Never in a committed file.
 
