@@ -23,6 +23,25 @@ on trust.
 
 ---
 
+## What is new in 3.3.0
+
+The January 2027 drift check: tool names, a safer scaffold and two tighter checks.
+
+- **Railway log tools renamed.** Railway's MCP replaced `get-logs`, `http-error-rate`
+  and `get-service-metrics` with one query tool, `railql-query`. Sync and Unblock now
+  name it.
+- **The first task keeps Next.js agent feedback off.** Next.js 16.5 turns it on by
+  default. The scaffold now passes `--no-agents-md --no-agent-feedback`, and keeps
+  Next's security upgrade reminders on.
+- **Two more checks in Sync.** A new repo must be on the right GitHub account, and a
+  project without `/version` gets it added as a small task.
+- **Google's AI setting.** Search Console now has a setting that can leave a site out
+  of AI Overviews. The domain task checks it.
+- **Tighter project files.** `/checkpoint` pre-approves only `npm audit
+  --audit-level=critical`, not every `npm audit` command, and the reviewer checks RLS
+  on single-user Supabase apps too. So the setup version moves to 3.3.0, and a project
+  updates itself at the start of its next session.
+
 ## What is new in 3.2.1
 
 Database changes on autopilot, checked before the build as well as after.
