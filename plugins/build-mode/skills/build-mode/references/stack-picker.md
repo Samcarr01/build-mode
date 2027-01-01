@@ -88,7 +88,7 @@ Netlify, Cloudflare, Render, Fly.io, a VPS, a company server, whatever the user 
 
 Answers 1 and 2 go into the Deploying section of `CLAUDE.md` as well. If the host has no MCP on either side, say so in the **Not available** list of `docs/TOOLING.md`: Sync then relies on the live-commit check and the browser, and Unblock asks Claude Code to run the host's CLI for logs, or asks the user to paste them.
 
-Starting points, checked October 2026. Confirm against the host's docs at kickoff; these change.
+Starting points, checked October 2026; commit variables and Cloudflare re-checked January 2027. Confirm against the host's docs at kickoff; these change.
 
 | Host | A deploy happens on | Commit SHA variable | Watch for |
 |---|---|---|---|
@@ -96,7 +96,7 @@ Starting points, checked October 2026. Confirm against the host's docs at kickof
 | Railway | Push to the connected branch | `RAILWAY_GIT_COMMIT_SHA` | Pre-deploy command runs migrations against production |
 | Netlify | Push to the connected branch; preview per pull request | `COMMIT_REF` (build time only) | Bake the SHA in at build; functions do not see build variables by default |
 | Render | Push to the connected branch (auto-deploy) | `RENDER_GIT_COMMIT` | Free services sleep when idle, so the first visit is slow |
-| Cloudflare | Push to the connected branch, with Workers Builds or Pages | `WORKERS_CI_COMMIT_SHA` on Workers Builds, `CF_PAGES_COMMIT_SHA` on Pages (both build time) | Next.js runs on Workers through the OpenNext adapter, not on Pages. Workers is not full Node; check the libraries |
+| Cloudflare | Push to the connected branch, with Workers Builds or Pages | `WORKERS_CI_COMMIT_SHA` on Workers Builds, `CF_PAGES_COMMIT_SHA` on Pages (both build time) | Next.js runs on Workers through Cloudflare's vinext adapter (OpenNext only for older apps), not on Pages. Workers is not full Node; check the libraries |
 | Fly.io | `fly deploy`, or a GitHub Action you add | None built in; pass it as a build argument | A push alone deploys nothing |
 | Your own server | Whatever you set up | Whatever you pass in | TLS, restarts, backups and updates are all yours |
 

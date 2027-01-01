@@ -4,7 +4,7 @@ For any page a stranger should be able to find: marketing sites, landing pages, 
 
 Decide it at kickoff without asking, from what the build is, and write one line in `docs/ARCHITECTURE.md`: `Findability: public`, `private`, or `mixed (<public routes>)`. Every later prompt reads it.
 
-**It is one job, not three.** Google's guide (May 2026) says AI Overviews and AI Mode come from the normal Search index, with no extra requirements and no special files. So good SEO is most of AIO. GEO, being cited by ChatGPT, Claude and Perplexity, adds one hard rule on top.
+**It is one job, not three.** Google's guide (updated December 2026) says AI Overviews and AI Mode come from the normal Search index, with no special files. The one extra is a Search Console setting that is on unless someone turned it off, checked in the `[@]` task below. So good SEO is most of AIO. GEO, being cited by ChatGPT, Claude and Perplexity, adds one hard rule on top.
 
 ## The hard rule: the words are in the first HTML
 
@@ -17,7 +17,7 @@ OpenAI's, Anthropic's and Perplexity's crawlers do not run JavaScript. Text that
 ## Roadmap tasks on a public build
 
 - **Phase 0 gets crawl basics**, in the deploy task or one of its own: `app/robots.ts` (allow everything by default, including OAI-SearchBot, Claude-SearchBot and PerplexityBot, because blocking a search crawler removes the site from that AI's answers), `app/sitemap.ts` built from the routes, `metadataBase` in the root layout, and a canonical on every page. Only the real domain is indexable: the host's default address (`*.up.railway.app`, `*.vercel.app`) and preview URLs send an `X-Robots-Tag: noindex` header. Whether to block AI training crawlers (GPTBot, ClaudeBot, Google-Extended) is the owner's call; write it in ARCHITECTURE.md.
-- **An `[@]` task for the user once the domain is live:** verify it in Google Search Console and Bing Webmaster Tools and submit the sitemap. Bing feeds Copilot.
+- **An `[@]` task for the user once the domain is live:** verify it in Google Search Console and Bing Webmaster Tools and submit the sitemap. Bing feeds Copilot. In Search Console, check Settings > Search generative AI says include, or the site is left out of AI Overviews and AI Mode.
 - **Replacing an existing site?** Phase 0 also crawls the old site's URLs and writes a 301 map into `next.config` redirects before launch. A relaunch without redirects throws away the old site's rankings. Ask for the old site's Search Console access first, so the pages that bring traffic are known.
 - **Page plan and copy research, before any public page is designed.** List the services and the areas served, group them so one group becomes one page, and collect the questions each page must answer: the old site's Search Console queries, Google's "People also ask" box, and the real questions in the client's enquiry emails. If the SearchFit SEO plugin is installed in Cowork, its `keyword-clustering` and `content-brief` skills do this well. Write each page's target phrase and its questions into its entry in `docs/DESIGN.md` §Screens, so the answer-first copy has something real to answer.
 - **Every milestone that adds public pages ends with a findability task** (`Mx-Tn Findability: <pages>`), next to its polish task.
